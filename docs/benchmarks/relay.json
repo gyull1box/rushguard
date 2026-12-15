@@ -1,0 +1,164 @@
+{
+  "baseline": [
+    {
+      "run": 0,
+      "deal": "2",
+      "events": 200,
+      "published": 200,
+      "failed": 0,
+      "attempts": 200,
+      "coupons": 200,
+      "processed": 200,
+      "publishSeconds": 2.746,
+      "couponSeconds": 2.798,
+      "publishedPerSecond": 72.83
+    },
+    {
+      "run": 1,
+      "deal": "3",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 11.072,
+      "couponSeconds": 11.072,
+      "publishedPerSecond": 108.38
+    },
+    {
+      "run": 2,
+      "deal": "4",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 10.973,
+      "couponSeconds": 10.973,
+      "publishedPerSecond": 109.36
+    },
+    {
+      "run": 3,
+      "deal": "5",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 10.621,
+      "couponSeconds": 10.621,
+      "publishedPerSecond": 112.98
+    }
+  ],
+  "batch": [
+    {
+      "run": 0,
+      "deal": "6",
+      "events": 200,
+      "published": 200,
+      "failed": 0,
+      "attempts": 200,
+      "coupons": 200,
+      "processed": 200,
+      "publishSeconds": 0.48,
+      "couponSeconds": 1.482,
+      "publishedPerSecond": 417.01
+    },
+    {
+      "run": 1,
+      "deal": "7",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 0.765,
+      "couponSeconds": 4.554,
+      "publishedPerSecond": 1569.34
+    },
+    {
+      "run": 2,
+      "deal": "8",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 0.584,
+      "couponSeconds": 4.265,
+      "publishedPerSecond": 2055.87
+    },
+    {
+      "run": 3,
+      "deal": "9",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 0.628,
+      "couponSeconds": 3.729,
+      "publishedPerSecond": 1911.26
+    }
+  ],
+  "parallel": [
+    {
+      "run": 0,
+      "deal": "10",
+      "events": 200,
+      "published": 200,
+      "failed": 0,
+      "attempts": 200,
+      "coupons": 200,
+      "processed": 200,
+      "publishSeconds": 0.503,
+      "couponSeconds": 1.17,
+      "publishedPerSecond": 397.97
+    },
+    {
+      "run": 1,
+      "deal": "11",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 1.041,
+      "couponSeconds": 2.494,
+      "publishedPerSecond": 1152.93
+    },
+    {
+      "run": 2,
+      "deal": "12",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 0.961,
+      "couponSeconds": 2.228,
+      "publishedPerSecond": 1248.6
+    },
+    {
+      "run": 3,
+      "deal": "13",
+      "events": 1200,
+      "published": 1200,
+      "failed": 0,
+      "attempts": 1200,
+      "coupons": 1200,
+      "processed": 1200,
+      "publishSeconds": 0.556,
+      "couponSeconds": 1.391,
+      "publishedPerSecond": 2158.54
+    }
+  ]
+}

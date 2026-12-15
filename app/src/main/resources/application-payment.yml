@@ -1,0 +1,26 @@
+spring:
+  task.scheduling.pool.size: 4
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:127.0.0.1:9092}
+    producer:
+      acks: all
+      properties:
+        enable.idempotence: true
+        max.block.ms: 2000
+        delivery.timeout.ms: 6000
+        request.timeout.ms: 3000
+    consumer:
+      enable-auto-commit: false
+      auto-offset-reset: earliest
+      properties:
+        allow.auto.create.topics: false
+    listener:
+      concurrency: ${COUPON_CONCURRENCY:1}
+      ack-mode: record
+      missing-topics-fatal: false
+payment:
+  outbox:
+    batch-size: ${OUTBOX_BATCH_SIZE:32}
+  pg: ${PG_URL:http://127.0.0.1:8091}
+  timeout-ms: 800
+  bulkhead-wait-ms: ${PG_WAIT_MS:0}

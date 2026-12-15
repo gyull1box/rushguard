@@ -1,0 +1,75 @@
+{
+  "control": {
+    "attempts": 50,
+    "approved": 50,
+    "dropped": 0,
+    "latencyMs": {
+      "p(95)": 57.55,
+      "p(99)": 63.60999999999998,
+      "max": 69
+    },
+    "case": "control",
+    "sale": "8441745911818972364",
+    "deal": "8441745911818972363",
+    "db": {
+      "orders": 50,
+      "approved": 50,
+      "events": 50,
+      "states": {
+        "PAID": 50
+      }
+    },
+    "flashCodes": {}
+  },
+  "shared": {
+    "attempts": 51,
+    "approved": 18,
+    "dropped": 0,
+    "latencyMs": {
+      "p(95)": 3962.5,
+      "p(99)": 4160.5,
+      "max": 4233
+    },
+    "case": "shared",
+    "sale": "8441745911818972366",
+    "deal": "8441745911818972365",
+    "db": {
+      "orders": 51,
+      "approved": 18,
+      "events": 18,
+      "states": {
+        "PAID": 18,
+        "PAYING": 33
+      }
+    },
+    "flashCodes": {
+      "200": 22,
+      "503": 18
+    }
+  },
+  "isolated": {
+    "attempts": 51,
+    "approved": 51,
+    "dropped": 0,
+    "latencyMs": {
+      "p(95)": 64.5,
+      "p(99)": 71.5,
+      "max": 76
+    },
+    "case": "isolated",
+    "sale": "8441745911818972368",
+    "deal": "8441745911818972367",
+    "db": {
+      "orders": 51,
+      "approved": 51,
+      "events": 51,
+      "states": {
+        "PAID": 51
+      }
+    },
+    "flashCodes": {
+      "200": 25,
+      "503": 15
+    }
+  }
+}

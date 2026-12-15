@@ -1,0 +1,205 @@
+{
+  "summary": {
+    "orders": 13,
+    "pgCharges": 13,
+    "approvedKrw": 130000,
+    "coupons": 13,
+    "passed": true
+  },
+  "cases": [
+    {
+      "case": "control",
+      "recoverySeconds": 1.798,
+      "during": {},
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "1",
+        "dbWaitSeconds": 1.773,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "redis",
+      "recoverySeconds": 1.438,
+      "during": {
+        "queueHttp": 503,
+        "regularApprovedAndIssued": 1
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "2",
+        "dbWaitSeconds": 0.253,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "kafka",
+      "recoverySeconds": 2.033,
+      "during": {
+        "payment": "APPROVED",
+        "outbox": "READY",
+        "coupons": 0
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "4",
+        "dbWaitSeconds": 2.017,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "mysql",
+      "recoverySeconds": 0.396,
+      "during": {
+        "paymentHttp": 503,
+        "order": "RESERVED",
+        "pgCharges": 0,
+        "clientAttemptsAfterRestore": 1
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "5",
+        "dbWaitSeconds": 0.253,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "pg_lost",
+      "recoverySeconds": 6.054,
+      "during": {
+        "payment": "UNKNOWN",
+        "gateway": "APPROVED"
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "6",
+        "dbWaitSeconds": 6.042,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "pg_down",
+      "recoverySeconds": 5.818,
+      "during": {
+        "circuitOpen": true,
+        "payments": [
+          "UNKNOWN",
+          "UNKNOWN",
+          "UNKNOWN",
+          "UNKNOWN",
+          "PENDING",
+          "PENDING"
+        ]
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 6,
+        "deducted": 6,
+        "paid": 6,
+        "approved": 6,
+        "coupons": 6,
+        "approvedKrw": 60000,
+        "orderKrw": 60000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "7",
+        "dbWaitSeconds": 5.793,
+        "pgMismatches": [],
+        "passed": true
+      }
+    },
+    {
+      "case": "mysql_after_pg",
+      "recoverySeconds": 2.276,
+      "during": {
+        "paymentHttp": 503,
+        "gateway": "APPROVED",
+        "payment": "PENDING",
+        "clientRetry": false
+      },
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 1,
+        "deducted": 1,
+        "paid": 1,
+        "approved": 1,
+        "coupons": 1,
+        "approvedKrw": 10000,
+        "orderKrw": 10000,
+        "pending": 0,
+        "undelivered": 0,
+        "badOrders": [],
+        "deal": "8",
+        "dbWaitSeconds": 2.266,
+        "pgMismatches": [],
+        "passed": true
+      }
+    }
+  ],
+  "databaseAudit": {
+    "orders": 13,
+    "deducted": 13,
+    "movements": 13,
+    "payments": 13,
+    "krw": 130000,
+    "events": 13,
+    "processed": 13,
+    "coupons": 13
+  }
+}

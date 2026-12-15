@@ -1,0 +1,9 @@
+traffic.lane: SHARED
+server:
+  port: 8080
+  tomcat.threads:
+    max: 24
+    min-spare: 6
+spring.datasource.hikari:
+  maximum-pool-size: 12
+  pool-name: shared

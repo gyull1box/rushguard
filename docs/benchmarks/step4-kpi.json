@@ -1,0 +1,589 @@
+[
+  {
+    "deal": "7880856409010124375",
+    "phase": "payment",
+    "profile": "burst",
+    "durationMs": 980.228329,
+    "iterations": {
+      "count": 20,
+      "rate": 20.403409499910506
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 20
+    },
+    "registered": {
+      "count": 20,
+      "rate": 20.403409499910506
+    },
+    "admitted": {
+      "count": 20,
+      "rate": 20.403409499910506
+    },
+    "reserved": {
+      "count": 20,
+      "rate": 20.403409499910506
+    },
+    "approved_sync": {
+      "count": 20,
+      "rate": 20.403409499910506
+    },
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "med": 8,
+      "p(95)": 137,
+      "p(99)": 137,
+      "max": 137,
+      "avg": 40.05
+    },
+    "order_ms": {
+      "med": 26.7058435,
+      "p(95)": 364.49454965,
+      "p(99)": 374.38202272999996,
+      "max": 376.853891,
+      "avg": 108.57695570000001
+    },
+    "payment_ms": {
+      "avg": 91.63765984999999,
+      "med": 30.230432999999998,
+      "p(95)": 291.64594105000003,
+      "p(99)": 291.73852501,
+      "max": 291.761671
+    },
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 20,
+    "parameters": {
+      "BUYERS": "20",
+      "VUS": "5"
+    },
+    "settlement": {
+      "db_ok": true,
+      "orders": 20,
+      "deducted": 20,
+      "paid": 20,
+      "approved": 20,
+      "coupons": 20,
+      "approvedKrw": 200000,
+      "orderKrw": 200000,
+      "pending": 0,
+      "undelivered": 0,
+      "badOrders": [],
+      "deal": "7880856409010124375",
+      "dbWaitSeconds": 0.257,
+      "pgMismatches": [],
+      "passed": true
+    },
+    "wallSeconds": 1.495
+  },
+  {
+    "deal": "7880856409010124376",
+    "phase": "payment",
+    "profile": "burst",
+    "durationMs": 1772.285359,
+    "iterations": {
+      "count": 200,
+      "rate": 112.84864425718025
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 200
+    },
+    "registered": {
+      "count": 200,
+      "rate": 112.84864425718025
+    },
+    "admitted": {
+      "rate": 112.84864425718025,
+      "count": 200
+    },
+    "reserved": {
+      "count": 40,
+      "rate": 22.56972885143605
+    },
+    "approved_sync": {
+      "count": 40,
+      "rate": 22.56972885143605
+    },
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {
+      "count": 160,
+      "rate": 90.2789154057442
+    },
+    "admission_ms": {
+      "max": 756,
+      "avg": 209.28,
+      "med": 64.5,
+      "p(95)": 682.05,
+      "p(99)": 717.05
+    },
+    "order_ms": {
+      "avg": 147.86117757499997,
+      "med": 154.41970400000002,
+      "p(95)": 236.4864716499999,
+      "p(99)": 260.20793362,
+      "max": 260.608831
+    },
+    "payment_ms": {
+      "max": 264.617463,
+      "avg": 174.7741534,
+      "med": 186.71184499999998,
+      "p(95)": 235.36259349999997,
+      "p(99)": 254.68883753999998
+    },
+    "exitCode": 0,
+    "fault": "normal",
+    "stock": 40,
+    "parameters": {
+      "BUYERS": "200",
+      "VUS": "50"
+    },
+    "settlement": {
+      "db_ok": true,
+      "orders": 40,
+      "deducted": 40,
+      "paid": 40,
+      "approved": 40,
+      "coupons": 40,
+      "approvedKrw": 400000,
+      "orderKrw": 400000,
+      "pending": 0,
+      "undelivered": 0,
+      "badOrders": [],
+      "deal": "7880856409010124376",
+      "dbWaitSeconds": 0.003,
+      "pgMismatches": [],
+      "passed": true
+    },
+    "wallSeconds": 1.924
+  },
+  {
+    "deal": "7880856409010124377",
+    "phase": "queue",
+    "profile": "burst",
+    "durationMs": 1908.46654,
+    "iterations": {
+      "count": 5000,
+      "rate": 2619.9044600488514
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 5000
+    },
+    "registered": {
+      "count": 5000,
+      "rate": 2619.9044600488514
+    },
+    "admitted": {},
+    "reserved": {},
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {},
+    "order_ms": {},
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 120,
+    "parameters": {
+      "BUYERS": "5000",
+      "VUS": "100",
+      "MIN_QUEUE_RPS": "5000"
+    }
+  },
+  {
+    "deal": "7880856409010124378",
+    "phase": "order",
+    "profile": "burst",
+    "durationMs": 5425.221236,
+    "iterations": {
+      "count": 500,
+      "rate": 92.16214016898758
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 500
+    },
+    "registered": {
+      "count": 500,
+      "rate": 92.16214016898758
+    },
+    "admitted": {
+      "count": 500,
+      "rate": 92.16214016898758
+    },
+    "reserved": {
+      "count": 500,
+      "rate": 92.16214016898758
+    },
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "avg": 887.938,
+      "med": 1166.5,
+      "p(95)": 1389.1,
+      "p(99)": 1423.07,
+      "max": 1450
+    },
+    "order_ms": {
+      "med": 10.5617525,
+      "p(95)": 328.10887755,
+      "p(99)": 427.94070460999995,
+      "max": 447.976685,
+      "avg": 60.87511855000004
+    },
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 500,
+    "parameters": {
+      "BUYERS": "500",
+      "VUS": "100",
+      "MIN_RESERVED_TPS": "500"
+    }
+  },
+  {
+    "deal": "7880856409010124379",
+    "phase": "order",
+    "profile": "burst",
+    "durationMs": 2466.012944,
+    "iterations": {
+      "count": 200,
+      "rate": 81.10257510473149
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 200
+    },
+    "registered": {
+      "rate": 81.10257510473149,
+      "count": 200
+    },
+    "admitted": {
+      "count": 200,
+      "rate": 81.10257510473149
+    },
+    "reserved": {
+      "count": 200,
+      "rate": 81.10257510473149
+    },
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "med": 8,
+      "p(95)": 298,
+      "p(99)": 303.01,
+      "max": 312,
+      "avg": 64.62
+    },
+    "order_ms": {
+      "avg": 396.5810390650002,
+      "med": 359.99005999999997,
+      "p(95)": 685.1099172999997,
+      "p(99)": 783.63012752,
+      "max": 791.263255
+    },
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 200,
+    "parameters": {
+      "BUYERS": "200",
+      "VUS": "40"
+    }
+  },
+  {
+    "deal": "7880856409010124380",
+    "phase": "order",
+    "profile": "burst",
+    "durationMs": 4280.547611,
+    "iterations": {
+      "count": 1000,
+      "rate": 233.61496959646828
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 1000
+    },
+    "registered": {
+      "rate": 233.61496959646828,
+      "count": 1000
+    },
+    "admitted": {
+      "count": 1000,
+      "rate": 233.61496959646828
+    },
+    "reserved": {
+      "rate": 233.61496959646828,
+      "count": 1000
+    },
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "avg": 3.714,
+      "med": 3,
+      "p(95)": 7,
+      "p(99)": 27.059999999999945,
+      "max": 35
+    },
+    "order_ms": {
+      "avg": 165.34107942300017,
+      "med": 146.7620475,
+      "p(95)": 283.959728,
+      "p(99)": 354.30060027,
+      "max": 398.146898
+    },
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 1000,
+    "parameters": {
+      "BUYERS": "1000",
+      "VUS": "40",
+      "MIN_RESERVED_TPS": "500"
+    }
+  },
+  {
+    "deal": "7880856409010124381",
+    "phase": "order",
+    "profile": "burst",
+    "durationMs": 2890.306073,
+    "iterations": {
+      "count": 1000,
+      "rate": 345.98411889369476
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 1000
+    },
+    "registered": {
+      "count": 1000,
+      "rate": 345.98411889369476
+    },
+    "admitted": {
+      "count": 1000,
+      "rate": 345.98411889369476
+    },
+    "reserved": {
+      "count": 1000,
+      "rate": 345.98411889369476
+    },
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "max": 13,
+      "avg": 2.254,
+      "med": 2,
+      "p(95)": 4.0499999999999545,
+      "p(99)": 8
+    },
+    "order_ms": {
+      "avg": 111.0032821719999,
+      "med": 112.5670995,
+      "p(95)": 152.66003535,
+      "p(99)": 193.25773545,
+      "max": 224.088304
+    },
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 1000,
+    "parameters": {
+      "BUYERS": "1000",
+      "VUS": "40",
+      "MIN_RESERVED_TPS": "500"
+    }
+  },
+  {
+    "deal": "7880856409010124382",
+    "phase": "order",
+    "profile": "burst",
+    "durationMs": 2470.26431,
+    "iterations": {
+      "count": 1000,
+      "rate": 404.81498111430835
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 1000
+    },
+    "registered": {
+      "count": 1000,
+      "rate": 404.81498111430835
+    },
+    "admitted": {
+      "count": 1000,
+      "rate": 404.81498111430835
+    },
+    "reserved": {
+      "count": 1000,
+      "rate": 404.81498111430835
+    },
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {
+      "med": 2,
+      "p(95)": 3,
+      "p(99)": 12.009999999999991,
+      "max": 16,
+      "avg": 2.014
+    },
+    "order_ms": {
+      "avg": 94.703884932,
+      "med": 95.1259055,
+      "p(95)": 126.29663235,
+      "p(99)": 156.31666651999996,
+      "max": 189.762182
+    },
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 1000,
+    "parameters": {
+      "BUYERS": "1000",
+      "VUS": "40",
+      "MIN_RESERVED_TPS": "500"
+    }
+  },
+  {
+    "deal": "7880856409010124383",
+    "phase": "queue",
+    "profile": "burst",
+    "durationMs": 1009.813409,
+    "iterations": {
+      "count": 5000,
+      "rate": 4951.409790598255
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 5000
+    },
+    "registered": {
+      "count": 5000,
+      "rate": 4951.409790598255
+    },
+    "admitted": {},
+    "reserved": {},
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {},
+    "order_ms": {},
+    "payment_ms": {},
+    "exitCode": 99,
+    "fault": "normal",
+    "stock": 120,
+    "parameters": {
+      "BUYERS": "5000",
+      "VUS": "100",
+      "MIN_QUEUE_RPS": "5000"
+    }
+  },
+  {
+    "deal": "7880856409010124384",
+    "phase": "queue",
+    "profile": "burst",
+    "durationMs": 654.847028,
+    "iterations": {
+      "count": 5000,
+      "rate": 7635.370989268657
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 5000
+    },
+    "registered": {
+      "count": 5000,
+      "rate": 7635.370989268657
+    },
+    "admitted": {},
+    "reserved": {},
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {},
+    "order_ms": {},
+    "payment_ms": {},
+    "exitCode": 0,
+    "fault": "normal",
+    "stock": 120,
+    "parameters": {
+      "BUYERS": "5000",
+      "VUS": "100",
+      "MIN_QUEUE_RPS": "5000"
+    }
+  },
+  {
+    "deal": "7880856409010124385",
+    "phase": "queue",
+    "profile": "burst",
+    "durationMs": 693.965422,
+    "iterations": {
+      "count": 5000,
+      "rate": 7204.969932925563
+    },
+    "dropped_iterations": {},
+    "technical_errors": {
+      "rate": 0,
+      "passes": 0,
+      "fails": 5000
+    },
+    "registered": {
+      "count": 5000,
+      "rate": 7204.969932925563
+    },
+    "admitted": {},
+    "reserved": {},
+    "approved_sync": {},
+    "deferred": {},
+    "throttled": {},
+    "sold_out": {},
+    "admission_ms": {},
+    "order_ms": {},
+    "payment_ms": {},
+    "exitCode": 0,
+    "fault": "normal",
+    "stock": 120,
+    "parameters": {
+      "BUYERS": "5000",
+      "VUS": "100",
+      "MIN_QUEUE_RPS": "5000"
+    }
+  }
+]

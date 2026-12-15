@@ -1,0 +1,11 @@
+.env
+.venv/
+target/
+pg-simulator/*.sqlite*
+__pycache__/
+.gradle/
+**/build/
+.idea/
+*.iml
+load/results/
+*.log

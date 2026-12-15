@@ -1,0 +1,9 @@
+traffic.lane: FLASH
+server:
+  port: 8080
+  tomcat.threads:
+    max: 16
+    min-spare: 4
+spring.datasource.hikari:
+  maximum-pool-size: 8
+  pool-name: flash
