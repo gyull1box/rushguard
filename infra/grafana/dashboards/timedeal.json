@@ -2,7 +2,7 @@
   "title": "TimeDeal · 주문과 결제",
   "uid": "timedeal-load",
   "schemaVersion": 39,
-  "version": 1,
+  "version": 2,
   "refresh": "5s",
   "timezone": "browser",
   "time": {
@@ -296,6 +296,39 @@
           "expr": "sum by(status) (rate(http_server_requests_seconds_count{uri=\"/orders/{id}/payments\"}[30s]))",
           "legendFormat": "HTTP {{status}}"
         }
+      ]
+    },
+    {
+      "id": 10,
+      "type": "timeseries",
+      "title": "동적 입장 제어 · 노드별 초당 허용량",
+      "datasource": {"type": "prometheus", "uid": "timedeal-prometheus"},
+      "gridPos": {"x": 12, "y": 32, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "reqps", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "admission_rate", "legendFormat": "{{instance}} 설정값"}
+      ]
+    },
+    {
+      "id": 11,
+      "type": "timeseries",
+      "title": "입장 제어 입력 · 주문 p95",
+      "datasource": {"type": "prometheus", "uid": "timedeal-prometheus"},
+      "gridPos": {"x": 0, "y": 40, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "ms", "min": 0}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "admission_order_p95_ms", "legendFormat": "{{instance}} 최근 표본"}
+      ]
+    },
+    {
+      "id": 12,
+      "type": "timeseries",
+      "title": "입장 제어 입력 · PG 결과 미확정 비율",
+      "datasource": {"type": "prometheus", "uid": "timedeal-prometheus"},
+      "gridPos": {"x": 12, "y": 40, "w": 12, "h": 8},
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "targets": [
+        {"refId": "A", "expr": "admission_pg_failure_ratio", "legendFormat": "{{instance}} UNKNOWN"}
       ]
     }
   ]

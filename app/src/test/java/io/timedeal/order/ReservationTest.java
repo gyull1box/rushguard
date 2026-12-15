@@ -128,6 +128,24 @@ class ReservationTest {
         assertEquals(sold, db.queryForObject("SELECT COUNT(*) FROM orders WHERE deal_id=?", Integer.class, deal));
     }
 
+    @Test void slowerNodeProtectsActiveBuyerAndFifoAcrossPolls() throws Exception {
+        var script = new Lua(redis, "queue.lua");
+        String prefix = Lua.prefix(deal);
+        java.util.function.BiFunction<String,String,String> poll = (buyer,limit) ->
+                script.run(List.of(prefix+"waiting",prefix+"sequence",prefix+"active",prefix+"tokens",
+                        prefix+"budget",prefix+"rate:"+buyer), buyer,UUID.randomUUID().toString(),
+                        "100",limit,"30000","10","4","1");
+        String first = poll.apply("1","50");
+        assertTrue(first.startsWith("PASS:"));
+        assertEquals("WAIT:1", poll.apply("2","1"));
+        assertEquals("WAIT:2", poll.apply("3","50"));
+        assertEquals(first, poll.apply("1","50"));
+        // Advance the shared hold-down deadline without relying on a sleep.
+        redis.getMap(prefix+"budget",StringCodec.INSTANCE).put("untilMs","0");
+        assertEquals("WAIT:1", poll.apply("3","50"));
+        assertTrue(poll.apply("2","50").startsWith("PASS:"));
+    }
+
     @Test void soldOutFreesAdmissionSlot() throws Exception {
         db.update("UPDATE inventory SET available_qty=0 WHERE deal_id=?", deal);
         var queue = new WaitingQueue(redis, 1, 10, 30000, 10);

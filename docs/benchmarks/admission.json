@@ -1,0 +1,298 @@
+{
+  "fixed": [
+    {
+      "buyers": 40,
+      "reserved": 32,
+      "order503": 8,
+      "other": 0,
+      "polls": 40,
+      "waitMs": {
+        "p(95)": 78.05,
+        "p(99)": 80.22,
+        "max": 81
+      },
+      "elapsedMs": {
+        "p(95)": 4652,
+        "p(99)": 4686.86,
+        "max": 4697
+      },
+      "deal": "9143932926609944720",
+      "duringRate": 50,
+      "db": {
+        "deducted": 32,
+        "orders": 32,
+        "movements": 32
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 32,
+      "order503": 8,
+      "other": 0,
+      "polls": 40,
+      "waitMs": {
+        "p(95)": 71,
+        "p(99)": 71,
+        "max": 71
+      },
+      "elapsedMs": {
+        "p(95)": 4225.95,
+        "p(99)": 4256.81,
+        "max": 4265
+      },
+      "deal": "9143932926609944721",
+      "duringRate": 50,
+      "db": {
+        "deducted": 32,
+        "orders": 32,
+        "movements": 32
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 32,
+      "order503": 8,
+      "other": 0,
+      "polls": 40,
+      "waitMs": {
+        "p(95)": 36,
+        "p(99)": 37.22,
+        "max": 38
+      },
+      "elapsedMs": {
+        "p(95)": 4359.25,
+        "p(99)": 4395.2,
+        "max": 4403
+      },
+      "deal": "9143932926609944722",
+      "duringRate": 50,
+      "db": {
+        "deducted": 32,
+        "orders": 32,
+        "movements": 32
+      }
+    }
+  ],
+  "smoothed": [
+    {
+      "buyers": 40,
+      "reserved": 33,
+      "order503": 7,
+      "other": 0,
+      "polls": 163,
+      "waitMs": {
+        "p(95)": 4321.3,
+        "p(99)": 4480.72,
+        "max": 4579
+      },
+      "elapsedMs": {
+        "p(95)": 4379.8,
+        "p(99)": 4529.8099999999995,
+        "max": 4616
+      },
+      "deal": "9143932926609944724",
+      "duringRate": 50,
+      "db": {
+        "deducted": 33,
+        "orders": 33,
+        "movements": 33
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 34,
+      "order503": 6,
+      "other": 0,
+      "polls": 165,
+      "waitMs": {
+        "p(99)": 4353.22,
+        "max": 4354,
+        "p(95)": 4339.65
+      },
+      "elapsedMs": {
+        "p(95)": 4439.75,
+        "p(99)": 4462.54,
+        "max": 4468
+      },
+      "deal": "9143932926609944725",
+      "duringRate": 50,
+      "db": {
+        "deducted": 34,
+        "orders": 34,
+        "movements": 34
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 35,
+      "order503": 5,
+      "other": 0,
+      "polls": 198,
+      "waitMs": {
+        "p(95)": 4558.749999999999,
+        "p(99)": 4952.889999999999,
+        "max": 5050
+      },
+      "elapsedMs": {
+        "p(95)": 4598.15,
+        "p(99)": 4977.23,
+        "max": 5072
+      },
+      "deal": "9143932926609944726",
+      "duringRate": 50,
+      "db": {
+        "deducted": 35,
+        "orders": 35,
+        "movements": 35
+      }
+    }
+  ],
+  "capped": [
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 625,
+      "waitMs": {
+        "max": 5651,
+        "p(95)": 5412.249999999999,
+        "p(99)": 5648.66
+      },
+      "elapsedMs": {
+        "p(95)": 5470.999999999999,
+        "p(99)": 5666.49,
+        "max": 5670
+      },
+      "deal": "9143932926609944728",
+      "duringRate": 50,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 627,
+      "waitMs": {
+        "p(95)": 5370.449999999999,
+        "p(99)": 5607,
+        "max": 5607
+      },
+      "elapsedMs": {
+        "p(95)": 5408.049999999999,
+        "p(99)": 5645.54,
+        "max": 5651
+      },
+      "deal": "9143932926609944729",
+      "duringRate": 50,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 642,
+      "waitMs": {
+        "max": 5843,
+        "p(95)": 5591,
+        "p(99)": 5744.72
+      },
+      "elapsedMs": {
+        "max": 5863,
+        "p(95)": 5638.7,
+        "p(99)": 5780.71
+      },
+      "deal": "9143932926609944730",
+      "duringRate": 50,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    }
+  ],
+  "adaptive": [
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 954,
+      "waitMs": {
+        "p(99)": 8437.22,
+        "max": 8438,
+        "p(95)": 8435.05
+      },
+      "elapsedMs": {
+        "max": 8479,
+        "p(95)": 8459.6,
+        "p(99)": 8475.88
+      },
+      "deal": "9143932926609944732",
+      "duringRate": 1,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 1004,
+      "waitMs": {
+        "max": 8879,
+        "p(95)": 8639.599999999999,
+        "p(99)": 8879
+      },
+      "elapsedMs": {
+        "p(95)": 8690.75,
+        "p(99)": 8901.1,
+        "max": 8905
+      },
+      "deal": "9143932926609944733",
+      "duringRate": 1,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    },
+    {
+      "buyers": 40,
+      "reserved": 40,
+      "order503": 0,
+      "other": 0,
+      "polls": 956,
+      "waitMs": {
+        "p(95)": 8121.65,
+        "p(99)": 8515.72,
+        "max": 8614
+      },
+      "elapsedMs": {
+        "max": 8638,
+        "p(95)": 8182.099999999999,
+        "p(99)": 8535.039999999999
+      },
+      "deal": "9143932926609944734",
+      "duringRate": 1,
+      "db": {
+        "deducted": 40,
+        "orders": 40,
+        "movements": 40
+      }
+    }
+  ]
+}

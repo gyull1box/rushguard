@@ -8,6 +8,8 @@
 
 Redis·MySQL 연결 단절, Kafka 정지, PG 장애와 승인 후 응답 유실은 [Step 4-5 실험](benchmarks/chaos.md)과 [장애 주입 가이드](chaos.md)를 참고한다.
 
+고정 입장, 초기 발급 제한, 동시 입장 제한과 동적 제어의 차이는 [Step 4-6 실험](benchmarks/admission.md)과 [입장 정책](admission.md)에 정리했다.
+
 ## 로컬 재현
 
 전용 실험 DB와 PG 원장을 사용한다. 실행할 때마다 판매 기간 2시간, 단가 10,000원인 새 딜을 만들며 실험 이력은 보존한다. 주문이 남으면 빈 DB를 요구하는 Step 3 테스트와 환경을 분리한다. 프로젝트 루트에서 Java 21, Python 3, k6 1.2.3을 사용한다.

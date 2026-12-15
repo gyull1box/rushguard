@@ -55,6 +55,9 @@ public class PaymentService {
             log.warn("PG result unknown order={} cause={}", order.id(), unknown.getMessage());
             return transactions.markUnknown(order.id());
         }
+        // Count completed dispatches, including explicit declines. A recovery
+        // dispatch may involve both a lookup and a charge HTTP request.
+        metrics.counter("pg.confirmed").increment();
         return transactions.finish(order, result);
     }
 

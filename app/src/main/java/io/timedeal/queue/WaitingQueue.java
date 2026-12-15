@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 import org.redisson.api.RedissonClient;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -15,7 +16,19 @@ public class WaitingQueue {
     public record Ticket(int position, UUID admissionId) {}
     private final Lua queue;
     private final Lua token;
-    private final String capacity, rate, ttl, polls;
+    private final String rate, ttl, polls;
+    private String capacity;
+    private AdaptiveAdmission adaptive;
+    private int burst;
+
+    @Autowired
+    void configure(java.util.Optional<AdaptiveAdmission> controller,
+                   @Value("${deal.queue.burst:0}") int configuredBurst) {
+        adaptive = controller.orElse(null);
+        if (adaptive != null) capacity = Integer.toString(adaptive.capacity(Integer.parseInt(capacity)));
+        if (configuredBurst < 0) throw new IllegalArgumentException("Negative burst");
+        burst = configuredBurst > 0 ? configuredBurst : adaptive == null ? Integer.parseInt(rate) : 4;
+    }
 
     public WaitingQueue(RedissonClient redis, @Value("${deal.queue.capacity}") int capacity,
             @Value("${deal.queue.permits-per-second}") int rate,
@@ -25,6 +38,7 @@ public class WaitingQueue {
             throw new IllegalArgumentException("Invalid queue limits");
         this.capacity = Integer.toString(capacity);
         this.rate = Integer.toString(rate);
+        this.burst = rate;
         this.ttl = Integer.toString(ttl);
         this.polls = Integer.toString(polls);
         queue = new Lua(redis, "queue.lua");
@@ -33,9 +47,10 @@ public class WaitingQueue {
 
     public Ticket join(long deal, long buyer) {
         String p = Lua.prefix(deal);
+        String limit = adaptive == null ? rate : Integer.toString(adaptive.rate());
         String result = queue.run(List.of(p+"waiting", p+"sequence", p+"active", p+"tokens",
                 p+"budget", p+"rate:"+buyer), Long.toString(buyer), UUID.randomUUID().toString(),
-                capacity, rate, ttl, polls);
+                capacity, limit, ttl, polls, Integer.toString(burst), adaptive == null ? "0" : "1");
         if (result.equals("LIMIT")) throw new ResponseStatusException(HttpStatus.TOO_MANY_REQUESTS);
         if (result.startsWith("WAIT:")) return new Ticket(Integer.parseInt(result.substring(5)), null);
         return new Ticket(0, UUID.fromString(result.substring(5)));
