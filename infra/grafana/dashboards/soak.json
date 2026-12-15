@@ -1,0 +1,281 @@
+{
+  "title": "RushGuard · 지속 부하 관찰",
+  "uid": "rushguard-soak",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "timezone": "browser",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "주문 · HTTP 응답률",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "reqps",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (status) (rate(http_server_requests_seconds_count{job=\"timedeal\",uri=\"/deals/{deal}/orders\"}[1m]))",
+          "legendFormat": "HTTP {{status}}"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "주문 · 서버 지연",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "histogram_quantile(0.95, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"timedeal\",uri=\"/deals/{deal}/orders\"}[1m])))",
+          "legendFormat": "p95"
+        },
+        {
+          "refId": "B",
+          "expr": "histogram_quantile(0.99, sum by (le) (rate(http_server_requests_seconds_bucket{job=\"timedeal\",uri=\"/deals/{deal}/orders\"}[1m])))",
+          "legendFormat": "p99"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "JVM · 힙과 GC 후 생존 데이터",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "bytes",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum by (instance) (jvm_memory_used_bytes{job=\"timedeal\",area=\"heap\"})",
+          "legendFormat": "{{instance}} 힙"
+        },
+        {
+          "refId": "B",
+          "expr": "jvm_gc_live_data_size_bytes{job=\"timedeal\"}",
+          "legendFormat": "{{instance}} GC 후 생존 데이터"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "JVM · 스레드와 파일 디스크립터",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "jvm_threads_live_threads{job=\"timedeal\"}",
+          "legendFormat": "{{instance}} 활성 스레드"
+        },
+        {
+          "refId": "B",
+          "expr": "process_files_open_files{job=\"timedeal\"}",
+          "legendFormat": "{{instance}} 열린 파일"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "HikariCP · 연결 사용량",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "hikaricp_connections_active{job=\"timedeal\"}",
+          "legendFormat": "{{pool}} 사용 중"
+        },
+        {
+          "refId": "B",
+          "expr": "hikaricp_connections_pending{job=\"timedeal\"}",
+          "legendFormat": "{{pool}} 대기 중"
+        },
+        {
+          "refId": "C",
+          "expr": "hikaricp_connections_max{job=\"timedeal\"}",
+          "legendFormat": "{{pool}} 최대"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "HikariCP · 연결 시간 초과",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 16,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(hikaricp_connections_timeout_total{job=\"timedeal\"}[1m])",
+          "legendFormat": "{{pool}} 최근 1분 증가량"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "미확정 결제와 미발행 이벤트",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "payment_unresolved{job=\"timedeal\"}",
+          "legendFormat": "미확정 결제"
+        },
+        {
+          "refId": "B",
+          "expr": "outbox_pending{job=\"timedeal\"}",
+          "legendFormat": "미발행"
+        },
+        {
+          "refId": "C",
+          "expr": "outbox_failed{job=\"timedeal\"}",
+          "legendFormat": "발행 실패"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "Kafka · 소비자 최대 지연 레코드 수",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "timedeal-prometheus"
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "kafka_consumer_fetch_manager_records_lag_max{job=\"timedeal\"}",
+          "legendFormat": "{{client_id}}"
+        }
+      ]
+    }
+  ]
+}

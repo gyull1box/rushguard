@@ -9,8 +9,12 @@ const buyers = Number(__ENV.BUYERS || 120);
 const vus = Number(__ENV.VUS || 40);
 const profile = __ENV.PROFILE || 'burst';
 const phase = __ENV.PHASE || 'payment';
+const soak = profile === 'soak';
+const seconds = Number(__ENV.SOAK_SECONDS || 900);
+const rate = Number(__ENV.SOAK_RATE || 8);
 if (!/^[1-9][0-9]{0,18}$/.test(deal) || !['queue','order','payment'].includes(phase)
-    || !['burst','spike'].includes(profile)) throw new Error('Check DEAL, PROFILE, PHASE');
+    || !['burst','spike','soak'].includes(profile) || (soak && phase !== 'payment'))
+  throw new Error('Check DEAL, PROFILE, PHASE');
 
 const failures = new Rate('technical_errors');
 const sold = new Counter('sold_out');
@@ -24,7 +28,13 @@ const latency = new Trend('order_ms', true);
 const wait = new Trend('admission_ms', true);
 const payment = new Trend('payment_ms', true);
 const peak = Number(__ENV.PEAK || 80);
-const scenarios = profile === 'burst' ? {
+const checkout = soak ? new Trend('checkout_ms', true) : null;
+const early = soak ? new Trend('early_checkout_ms', true) : null;
+const late = soak ? new Trend('late_checkout_ms', true) : null;
+const scenarios = soak ? {
+  soak: { executor:'constant-arrival-rate', rate, timeUnit:'1s', duration:seconds+'s',
+    preAllocatedVUs:vus, gracefulStop:'45s' },
+} : profile === 'burst' ? {
   burst: { executor: 'shared-iterations', iterations: buyers, vus, maxDuration: '90s' },
 } : {
   spike: { executor: 'ramping-arrival-rate', startRate: 1, timeUnit: '1s',
@@ -40,7 +50,8 @@ export const options = {
     ...(__ENV.MIN_RESERVED_TPS && phase !== 'queue' ? {reserved: ['rate>=' + Number(__ENV.MIN_RESERVED_TPS)]} : {}),
     ...(__ENV.MIN_QUEUE_RPS ? {registered: ['rate>=' + Number(__ENV.MIN_QUEUE_RPS)]} : {}),
     ...(phase === 'queue' ? {} : {order_ms: ['p(95)<300','p(99)<1000']}),
-    ...(profile === 'spike' ? {dropped_iterations: ['count==0']} : {iterations: ['count==' + buyers]}),
+    ...(profile !== 'burst' ? {dropped_iterations: ['count==0']} : {iterations: ['count==' + buyers]}),
+    ...(soak ? {checkout_ms:['p(95)<500','p(99)<1500'], reserved:['count>=' + (seconds*rate-1)]} : {}),
   },
 };
 
@@ -90,13 +101,24 @@ function runBuyer() {
 
 export default function () {
   let ok = false;
-  try { ok = runBuyer(); } finally { failures.add(!ok); }
+  const start = Date.now();
+  const progress = soak ? (start - exec.scenario.startTime) / (seconds * 1000) : 0;
+  try { ok = runBuyer(); } finally {
+    failures.add(!ok);
+    if (soak) {
+      const duration = Date.now()-start;
+      checkout.add(duration);
+      if (progress < .2) early.add(duration);
+      if (progress >= .8) late.add(duration);
+    }
+  }
 }
 
 export function handleSummary(data) {
   const report = {deal, phase, profile, durationMs:data.state.testRunDurationMs};
   for (const name of ['iterations','dropped_iterations','technical_errors','registered','admitted','reserved',
-      'approved_sync','deferred','throttled','sold_out','admission_ms','order_ms','payment_ms']) {
+      'approved_sync','deferred','throttled','sold_out','admission_ms','order_ms','payment_ms',
+      ...(soak ? ['checkout_ms','early_checkout_ms','late_checkout_ms'] : [])]) {
     report[name] = data.metrics[name] ? data.metrics[name].values : {};
   }
   const text = JSON.stringify(report, null, 2) + '\n';

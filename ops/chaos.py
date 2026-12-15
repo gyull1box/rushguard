@@ -74,7 +74,7 @@ def ready(proc, check):
     until(probe, "Service startup", 120)
 
 
-def start(stack, output, tmp, mysql, redis):
+def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -82,7 +82,7 @@ def start(stack, output, tmp, mysql, redis):
     report = ET.parse("target/surefire-reports/TEST-io.timedeal.payment.domain.PaymentDomainTest.xml")
     cp = report.find(".//property[@name='java.class.path']").attrib["value"]
     address = tmp / "broker"
-    broker = launch("kafka", "java", "-Xmx384m", "-cp", cp, "ops/ChaosBroker.java", str(address))
+    broker = launch("kafka", "java", "-Xmx384m", "-cp", cp, "ops/ChaosBroker.java", str(address), str(lifetime))
     pg_port = port()
     os.environ["PG_URL"] = pg = url(pg_port)
     simulator = launch("pg", "python3", "pg-simulator/server.py", "--port", str(pg_port),
@@ -90,7 +90,7 @@ def start(stack, output, tmp, mysql, redis):
     ready(simulator, lambda: call(pg+"/health", method="GET")["mode"] == "normal")
     ready(broker, lambda: address.exists() and address.read_text().strip())
     apps = []
-    for lane in ("flash", "regular"):
+    for lane in (("flash",) if flash_only else ("flash", "regular")):
         number = port()
         proc = launch(lane, "java", "-Xmx384m", "-jar", "target/timedeal-0.1.0-SNAPSHOT.jar",
                       "--spring.profiles.active=payment," + lane, "--server.address=127.0.0.1",
@@ -102,7 +102,7 @@ def start(stack, output, tmp, mysql, redis):
         apps.append((url(number), proc))
     for base, proc in apps:
         ready(proc, lambda: healthy(base))
-    return broker, pg, apps[0][0], apps[1][0]
+    return broker, pg, apps[0][0], None if flash_only else apps[1][0]
 
 
 def exercise(db, output, mysql, redis, broker, pg, flash, regular):

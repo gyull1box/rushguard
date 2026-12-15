@@ -1,0 +1,56 @@
+# Step 4-7 · 지속 부하와 정산 검증
+
+[실측 보고서](benchmarks/soak.md) · [k6 시나리오](../load/spike.js) · [실행기](../ops/soak.py) · [분석기](../ops/soak_report.py)
+
+## 어떤 문제를 확인하는가
+
+짧은 스파이크가 끝난 뒤에도 요청을 계속 받으면 연결이 반환되지 않거나 이벤트 소비가 서서히 밀릴 수 있다. 한 딜에서 일정한 간격으로 주문을 시작하고, 응답 이후의 결제 확정·발행·쿠폰 발급과 GC 후 메모리를 별도로 관찰한다.
+
+기본 설정은 900초간 초당 8명의 신규 구매자, k6 사전 할당 VU 32개다. 구매자는 한 번만 참여한다. 각 구매자는 대기열에 입장해 한 개를 예약하고 10,000원을 결제한다. 재고는 목표 참여자보다 10초 분량 더 준비해 품절 후 결제 부하가 사라지는 것을 방지한다.
+
+## 실행
+
+Linux 또는 WSL, JDK 21, Python 3, k6, redis-cli와 Docker Compose v2가 필요하다. 저장소 루트에서 실행한다. 전용 DB의 deals 테이블과 Redis가 모두 비어 있어야 한다. 기존 앱이나 워커가 이 환경을 사용하지 않도록 한다.
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python3 -m pip install -r ops/requirements.txt
+sh mvnw -q -Dtest=PaymentDomainTest package
+python3 -m unittest discover -s ops -p 'test_*.py'
+
+project="rushguard-soak-$(date +%s)"
+docker compose -p "$project" up -d --wait mysql redis
+MYSQL_PORT=3306 REDIS_PORT=6379 python3 ops/soak.py --isolated-db --seconds 900 --rate 8
+```
+
+첫 출력 줄의 결과 디렉터리를 기록한다. 아래 예시에서 실행 ID를 해당 값으로 바꾼다. 애플리케이션과 브로커는 실행기가 정리한다. 실험용 DB는 정지 후에도 볼륨에 남는다.
+
+```bash
+MYSQL_PORT=3306 python3 ops/soak_report.py load/results/soak-실행ID --db-stages
+docker compose -p "$project" stop mysql redis
+```
+
+- 기본 포트가 이미 사용 중이면 별도 로컬 MySQL과 Redis의 포트를 환경 변수로 전달한다. MySQL에는 001~003을 적용한다. 별도 비밀번호를 설정했다면 MYSQL_PASSWORD도 셸에 지정한다. k6가 PATH에 없으면 K6에 실행 파일 경로를 지정한다.
+- 같은 Linux 환경에서 빌드해야 한다. 실행기는 Surefire XML에서 테스트 의존성 경로를 읽어 별도 KRaft 테스트 브로커를 띄운다. 브로커 기본 제한 시간 10분은 지속 부하 실행 시 부하 시간에 10분을 더한 값으로 바뀐다.
+- 결제·타임딜 프로필의 앱 JVM 하나와 로컬 SQLite PG 시뮬레이터, Kafka 브로커를 임시 포트에 실행한다. Redis Lua 전략과 고정 입장 정책을 사용한다. 일반 주문 JVM과 장애 주입은 실행하지 않는다. 앱, PG, 브로커를 재사용하지 않으며 부하 시나리오에는 첫 호출 비용이 포함된다.
+- 60~6,600초, 초당 1~50명을 지정할 수 있다. 한 시간 실험은 새 전용 환경에서 `--seconds 3600 --rate 8`로 실행한다. 측정 시간이 딜의 기본 유효 기간 2시간을 넘지 않게 제한했다. 초당 상한은 설정 가능 범위이며 처리량 보장값이 아니다.
+
+## 측정과 통과 조건
+
+| 구분 | 수집·판정 방법 |
+| --- | --- |
+| 유입과 지연 | k6의 일정 도착률 방식. 전체 구매 여정 p95 500ms 미만, p99 1,500ms 미만. 주문 요청 p95 300ms 미만, p99 1,000ms 미만. 시작 20%와 마지막 20%의 전체 여정 지연도 분리한다. |
+| 누락·오류 | 기술 오류율과 dropped_iterations가 모두 0이어야 한다. 실행 경계의 1건 차이는 허용하되 완료된 반복 수와 예약 수가 같아야 한다. HTTP 202는 접수로 집계하고 정산에서 확정을 확인한다. |
+| 자원 | Actuator Prometheus 원문, Redis INFO memory와 DBSIZE, 딜별 SQL 집계를 약 10초마다 저장한다. 표본 수는 초 단위 실행 시간의 9%를 내림한 값 이상, 표본 간격은 최대 25초다. Hikari 시간 초과 증가와 관측된 FAILED 이벤트는 0이어야 한다. |
+| 비동기 처리 | 부하 종료 직후와 10초 간격으로 세 번 더 관찰한다. 마지막 표본에서 주문·결제·발급 수가 완료된 반복 수와 같고, DB 연결 대기·미확정 결제·미발행 이벤트가 없어야 한다. Kafka 소비 지연 지표가 누락되면 정상으로 간주하지 않는다. |
+| 정산 | 마지막 표본 뒤 최대 60초간 DB 정산을 재확인한다. 주문과 PG 원장의 거래 ID·금액·상태·거래번호 집합을 양방향 대조한다. OUTBOX 발행, 소비 이력, 쿠폰, 재고 이력, Redis 잔량과 미완료 선점도 대조한다. 늦은 정산 성공이 30초 시점의 적체 실패를 지우지 않는다. |
+
+`ops/soak.py`는 k6 및 원장 정산을 판정하고 `ops/soak_report.py`는 자원·표본·종료 시점까지 검사한다. 둘 다 종료 코드 0이어야 한다. 결과의 samples.jsonl은 원본 관측값, report.json은 k6와 정산 결과, series.csv와 summary.json은 분석 결과다. Git에는 집계한 결과만 저장한다.
+
+## 판독 시 주의점
+
+- 부하 구간의 앞뒤 각각 20% 표본에서 중앙값을 비교한다. GC 주기에 따라 힙 사용량이 오르내리므로 G1 Old Gen과 GC 후 생존 데이터, 스레드와 파일 수를 함께 본다. 짧은 관측으로 메모리 누수가 없음을 입증할 수 없다.
+- `--db-stages`는 동일 실험 DB가 실행 중일 때 주문 생성, 결제 최종 갱신, 이벤트 발행, 쿠폰 발급 시각의 차이를 계산한다. DB를 정지한 뒤에는 이 옵션을 생략하고 로컬 파일만 분석할 수 있다. 이 경우 DB 구간 분석은 새 요약 파일에서 제외된다.
+- SQL, Redis, JVM은 동시에 샘플링되지 않는다. 발행기와 지표 갱신 주기도 다르다. 순간 대기 건수보다 추세와 종료 후 잔량을 본다. SQL 집계 자체도 측정 부하다.
+- 기본 Compose 배포에서 8080 포트를 사용하는 경우 [Grafana 지속 부하 대시보드](../infra/grafana/dashboards/soak.json)를 사용할 수 있다. 격리 실행기는 임시 포트에서 직접 지표를 읽는다. 대시보드의 주문 지연은 서버 히스토그램이며 k6의 전체 여정 지연과 측정 범위가 다르다. Redis 메모리는 실행기가 직접 수집한다.

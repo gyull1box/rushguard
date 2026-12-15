@@ -30,5 +30,6 @@ java -jar target/timedeal-0.1.0-SNAPSHOT.jar --spring.profiles.active=payment,fl
 | 고객에게 503이 반환돼도 결제됐을 수 있는가? | [장애 주입](docs/chaos.md) · [PG 원장 대조 결과](docs/benchmarks/chaos.md) |
 | 서버 부하에 따라 입장량을 줄이면 무엇이 달라지는가? | [동적 제어 규칙](docs/admission.md) · [고정 방식과 비교](docs/benchmarks/admission.md) |
 | 부하 후 주문·승인·쿠폰 수량이 일치하는가? | [k6 실행과 정산](docs/step4.md) · [측정 결과](docs/benchmarks/step4.md) |
+| 지속 부하에서 메모리와 미처리 이벤트가 누적되는가? | [지속 부하 재현](docs/soak.md) · [15분 관측 결과](docs/benchmarks/soak.md) |
 
 측정값은 로컬 실험 조건에 종속된다. [아키텍처](docs/architecture.md)와 [실서비스 적용 시 고려사항](docs/production-review.md)을 함께 참고한다.
