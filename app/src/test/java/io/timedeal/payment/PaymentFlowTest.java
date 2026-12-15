@@ -70,6 +70,9 @@ class PaymentFlowTest {
         }
         Path ledger = Files.createTempFile("pg-test-", ".sqlite");
         ledger.toFile().deleteOnExit();
+        // The simulator may be terminated before SQLite checkpoints its WAL.
+        Path.of(ledger + "-wal").toFile().deleteOnExit();
+        Path.of(ledger + "-shm").toFile().deleteOnExit();
         simulator = new ProcessBuilder(System.getProperty("python","python3"), "pg-simulator/server.py",
                 "--port", base.substring(base.lastIndexOf(':')+1), "--db", ledger.toString())
                 .inheritIO().start();

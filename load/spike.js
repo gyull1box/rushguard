@@ -31,6 +31,12 @@ const peak = Number(__ENV.PEAK || 80);
 const checkout = soak ? new Trend('checkout_ms', true) : null;
 const early = soak ? new Trend('early_checkout_ms', true) : null;
 const late = soak ? new Trend('late_checkout_ms', true) : null;
+const windows = {};
+if (soak) {
+  for (const window of ['early', 'late'])
+    for (const phase of ['admission', 'order', 'payment'])
+      windows[window + '_' + phase + '_ms'] = new Trend(window + '_' + phase + '_ms', true);
+}
 const scenarios = soak ? {
   soak: { executor:'constant-arrival-rate', rate, timeUnit:'1s', duration:seconds+'s',
     preAllocatedVUs:vus, gracefulStop:'45s' },
@@ -55,7 +61,7 @@ export const options = {
   },
 };
 
-function runBuyer() {
+function runBuyer(window) {
   const buyer = String(exec.scenario.iterationInTest + 1);
   const headers = {'X-Buyer-Id': buyer};
   const request = (path, name, payload, expected) => http.post(base + path, payload, {
@@ -77,6 +83,7 @@ function runBuyer() {
   }
   if (!token) return false;
   wait.add(Date.now()-start);
+  if (window) windows[window + '_admission_ms'].add(Date.now()-start);
   admitted.add(1);
   headers['X-Admission-Id'] = token;
   const order = request('/deals/' + deal + '/orders','order',null,[200,409]);
@@ -86,6 +93,7 @@ function runBuyer() {
   }
   if (order.status !== 200 || !order.json('orderId')) return false;
   latency.add(order.timings.duration);
+  if (window) windows[window + '_order_ms'].add(order.timings.duration);
   reserved.add(1);
   if (phase === 'order') return true;
   headers['Content-Type'] = 'application/json';
@@ -93,6 +101,7 @@ function runBuyer() {
   const resp = request('/orders/' + order.json('orderId') + '/payments','payment',
     JSON.stringify({amountKrw:order.json('priceKrw')}),[200,202]);
   payment.add(resp.timings.duration);
+  if (window) windows[window + '_payment_ms'].add(resp.timings.duration);
   if (resp.status === 202 && ['UNKNOWN','PENDING'].includes(resp.json('status'))) deferred.add(1);
   else if (resp.status === 200 && resp.json('status') === 'APPROVED') approved.add(1);
   else return false;
@@ -103,7 +112,8 @@ export default function () {
   let ok = false;
   const start = Date.now();
   const progress = soak ? (start - exec.scenario.startTime) / (seconds * 1000) : 0;
-  try { ok = runBuyer(); } finally {
+  const window = !soak ? null : progress < .2 ? 'early' : progress >= .8 ? 'late' : null;
+  try { ok = runBuyer(window); } finally {
     failures.add(!ok);
     if (soak) {
       const duration = Date.now()-start;
@@ -118,7 +128,7 @@ export function handleSummary(data) {
   const report = {deal, phase, profile, durationMs:data.state.testRunDurationMs};
   for (const name of ['iterations','dropped_iterations','technical_errors','registered','admitted','reserved',
       'approved_sync','deferred','throttled','sold_out','admission_ms','order_ms','payment_ms',
-      ...(soak ? ['checkout_ms','early_checkout_ms','late_checkout_ms'] : [])]) {
+      ...(soak ? ['checkout_ms','early_checkout_ms','late_checkout_ms', ...Object.keys(windows)] : [])]) {
     report[name] = data.metrics[name] ? data.metrics[name].values : {};
   }
   const text = JSON.stringify(report, null, 2) + '\n';

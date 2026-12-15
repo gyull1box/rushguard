@@ -75,7 +75,7 @@ def run(args, root):
         broker, _, base, _ = start(stack, root, Path(tmp),
             SimpleNamespace(port=int(os.getenv("MYSQL_PORT","3306"))),
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
-            lifetime=seconds+600, flash_only=True)
+            lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS="32", SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
@@ -113,6 +113,7 @@ def run(args, root):
                   and k6["reserved"]["count"] == expected and not k6["technical_errors"]["rate"]
                   and not k6["dropped_iterations"]["count"])
         report = dict(seconds=seconds, rate=rate, stock=stock, k6=k6,
+                      ledgerMode=args.ledger_mode, timings=args.timings,
                       reconciliation=result, passed=passed)
         (root/"report.json").write_text(json.dumps(report,indent=2))
         print(result,flush=True)
@@ -122,6 +123,8 @@ def run(args, root):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--isolated-db", action="store_true", required=True)
+    parser.add_argument("--ledger-mode", choices=("legacy", "wal"), default="wal")
+    parser.add_argument("--timings", action="store_true", help="Trace transaction and PG durations for local analysis")
     parser.add_argument("--seconds", type=int, default=900)
     parser.add_argument("--rate", type=int, default=8)
     args = parser.parse_args()

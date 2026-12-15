@@ -74,7 +74,8 @@ def ready(proc, check):
     until(probe, "Service startup", 120)
 
 
-def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False):
+def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
+          timings=False, ledger_mode="wal"):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -86,7 +87,8 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False):
     pg_port = port()
     os.environ["PG_URL"] = pg = url(pg_port)
     simulator = launch("pg", "python3", "pg-simulator/server.py", "--port", str(pg_port),
-                       "--db", str(output / "pg.sqlite"))
+                       "--db", str(output / "pg.sqlite"), "--ledger-mode", ledger_mode,
+                       *(["--timings"] if timings else []))
     ready(simulator, lambda: call(pg+"/health", method="GET")["mode"] == "normal")
     ready(broker, lambda: address.exists() and address.read_text().strip())
     apps = []
@@ -98,7 +100,8 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False):
                       "--deal.redis=redis://127.0.0.1:"+str(redis.port),
                       "--spring.datasource.url=jdbc:mysql://127.0.0.1:"+str(mysql.port)+
                       "/timedeal?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=DISABLED",
-                      "--spring.kafka.bootstrap-servers="+address.read_text().strip(), "--payment.pg="+pg)
+                      "--spring.kafka.bootstrap-servers="+address.read_text().strip(), "--payment.pg="+pg,
+                      *(["--logging.level.io.timedeal.payment.PaymentService=DEBUG"] if timings else []))
         apps.append((url(number), proc))
     for base, proc in apps:
         ready(proc, lambda: healthy(base))

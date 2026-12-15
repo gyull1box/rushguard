@@ -4,20 +4,37 @@ import json
 import sqlite3
 import time
 import uuid
-from contextlib import closing
+from contextlib import closing, contextmanager
+from threading import Lock
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 parser = argparse.ArgumentParser()
 parser.add_argument("--bind", default="127.0.0.1")
 parser.add_argument("--port", type=int, default=8091)
 parser.add_argument("--db", default="pg-simulator/ledger.sqlite")
+parser.add_argument("--timings", action="store_true")
+parser.add_argument("--ledger-mode", choices=("legacy", "wal"), default="wal")
 args = parser.parse_args()
-with closing(sqlite3.connect(args.db)) as db:
-    db.execute("CREATE TABLE IF NOT EXISTS charges (merchant_id TEXT PRIMARY KEY, "
-               "amount INTEGER NOT NULL, status TEXT NOT NULL, reference TEXT UNIQUE NOT NULL)")
+
+@contextmanager
+def ledger(server):
+    if server.shared is None:
+        with closing(sqlite3.connect(args.db)) as conn:
+            yield conn
+    else:
+        # SQLite transactions belong to the connection. Never share one concurrently.
+        with server.writer:
+            yield server.shared
 
 
 class Processor(BaseHTTPRequestHandler):
+    def log_request(self, code="-", size="-"):
+        if args.timings and hasattr(self, "ledger_us"):
+            self.log_message('"%s" %s %s ledgerUs=%d commitUs=%d',
+                             self.requestline, str(code), str(size), self.ledger_us, self.commit_us)
+        else:
+            super().log_request(code, size)
+
     def reply(self, code, data):
         body = json.dumps(data).encode()
         self.send_response(code)
@@ -61,15 +78,20 @@ class Processor(BaseHTTPRequestHandler):
                     raise ValueError()
         except ValueError:
             return self.reply(400, {})
-        with closing(sqlite3.connect(args.db)) as conn:
+        started = time.perf_counter_ns()
+        with ledger(self.server) as conn:
             if create:
                 decision = "DECLINED" if mode == "decline" else "APPROVED"
                 with conn:
                     conn.execute("INSERT INTO charges VALUES (?, ?, ?, ?) "
                                  "ON CONFLICT(merchant_id) DO NOTHING",
                                  (key, amount, decision, str(uuid.uuid4())))
+                    committing = time.perf_counter_ns()
+                self.commit_us = (time.perf_counter_ns() - committing) // 1000
             row = conn.execute("SELECT amount, status, reference FROM charges WHERE merchant_id=?",
                                (key,)).fetchone()
+        if create:
+            self.ledger_us = (time.perf_counter_ns() - started) // 1000
         if not row:
             return self.reply(404, {})
         if create and row[0] != amount:
@@ -82,6 +104,16 @@ class Processor(BaseHTTPRequestHandler):
         self.reply(200, dict(merchantId=key, amount=row[0], status=row[1], reference=row[2]))
 
 
-server = ThreadingHTTPServer((args.bind, args.port), Processor)
-server.mode = "normal"
-server.serve_forever()
+with closing(sqlite3.connect(args.db, check_same_thread=False)) as db:
+    journal = "WAL" if args.ledger_mode == "wal" else "DELETE"
+    if db.execute("PRAGMA journal_mode=" + journal).fetchone()[0].upper() != journal:
+        raise RuntimeError("Requested SQLite journal mode unavailable")
+    db.execute("PRAGMA synchronous=FULL")
+    db.execute("CREATE TABLE IF NOT EXISTS charges (merchant_id TEXT PRIMARY KEY, "
+               "amount INTEGER NOT NULL, status TEXT NOT NULL, reference TEXT UNIQUE NOT NULL)")
+    with ThreadingHTTPServer((args.bind, args.port), Processor) as server:
+        server.daemon_threads = False  # drain handlers before closing the shared DB
+        server.mode = "normal"
+        server.writer = Lock()
+        server.shared = db if args.ledger_mode == "wal" else None
+        server.serve_forever()

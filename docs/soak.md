@@ -54,3 +54,26 @@ docker compose -p "$project" stop mysql redis
 - `--db-stages`는 동일 실험 DB가 실행 중일 때 주문 생성, 결제 최종 갱신, 이벤트 발행, 쿠폰 발급 시각의 차이를 계산한다. DB를 정지한 뒤에는 이 옵션을 생략하고 로컬 파일만 분석할 수 있다. 이 경우 DB 구간 분석은 새 요약 파일에서 제외된다.
 - SQL, Redis, JVM은 동시에 샘플링되지 않는다. 발행기와 지표 갱신 주기도 다르다. 순간 대기 건수보다 추세와 종료 후 잔량을 본다. SQL 집계 자체도 측정 부하다.
 - 기본 Compose 배포에서 8080 포트를 사용하는 경우 [Grafana 지속 부하 대시보드](../infra/grafana/dashboards/soak.json)를 사용할 수 있다. 격리 실행기는 임시 포트에서 직접 지표를 읽는다. 대시보드의 주문 지연은 서버 히스토그램이며 k6의 전체 여정 지연과 측정 범위가 다르다. Redis 메모리는 실행기가 직접 수집한다.
+
+## 결제 지연 재현
+
+[지연 분석 결과](benchmarks/latency.md)에서 비교한 두 실행은 같은 앱 빌드와 k6 스크립트를 사용한다. 위의 환경 준비를 마친 뒤 아래 명령을 저장소 루트에서 실행한다. 다른 앱이 3306·6379를 사용 중이면 먼저 전용 포트를 확보한다. 매회 새 Compose 프로젝트로 시작하고 다음 실험 전에 기존 실험 서비스를 멈춘다. 결과 디렉터리는 첫 출력 줄을 보고 입력한다.
+
+```bash
+set -e
+export MYSQL_PORT=3306 REDIS_PORT=6379
+python3 ops/ledger_bench.py
+for mode in legacy wal; do
+  project="rushguard-$mode-$(date +%s)"
+  docker compose -p "$project" up -d --wait mysql redis
+  python3 ops/soak.py --isolated-db --timings --seconds 900 --rate 8 --ledger-mode "$mode"
+  read -r -p "결과 디렉터리 경로 " root
+  python3 ops/soak_report.py "$root" --db-stages
+  python3 ops/soak_latency.py "$root"
+  docker compose -p "$project" stop mysql redis
+done
+```
+
+- `legacy`는 요청별 연결과 DELETE 저널을 사용한다. 기본값 `wal`은 프로세스별 연결 한 개와 WAL을 사용한다. 각 실험은 새 PG 파일을 만든다. 원장 파일 위치와 파일시스템을 두 실행에서 동일하게 유지한다.
+- `--timings`는 로컬 진단용이다. 주문 ID와 모의 거래 키가 포함된 로그를 외부에 게시하지 않는다. 분석기는 동일 DB를 조회해 주문과 원장 시간을 연결하고 `latency.json`에 집계값만 기록한다. 승인 POST가 중복되거나 누락된 경우 일대일 비교를 중단한다.
+- 승인 응답이 유실되면 k6의 최초 응답과 최종 정산에는 포함하고 동기 결제 구간 통계에서는 제외한다. `paymentWindows`의 orders와 paired 차이를 확인한다. 정상 승인 시나리오 전용이며 거절·장애 주입 실험은 별도로 진행한다.

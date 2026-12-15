@@ -33,6 +33,7 @@ public class PaymentService {
 
     public Receipt pay(long orderId, long buyer, String key, long amount) {
         PaymentCommand command = new PaymentCommand(orderId, buyer, key, amount);
+        long started = System.nanoTime();
         PaymentTransactions.Attempt attempt;
         try {
             attempt = transactions.begin(command);
@@ -40,10 +41,11 @@ public class PaymentService {
             throw new PaymentRejected(PaymentRejected.Reason.KEY_REUSED);
         }
         if (attempt.replay() != null) return attempt.replay();
-        return dispatch(attempt.order(), false);
+        return dispatch(attempt.order(), false, System.nanoTime() - started);
     }
 
-    private Receipt dispatch(Order order, boolean recover) {
+    private Receipt dispatch(Order order, boolean recover, long beginNanos) {
+        long sent = System.nanoTime();
         Settlement result;
         try {
             result = gateway.charge(order.admission(), order.price(), recover);
@@ -55,10 +57,17 @@ public class PaymentService {
             log.warn("PG result unknown order={} cause={}", order.id(), unknown.getMessage());
             return transactions.markUnknown(order.id());
         }
+        long confirmed = System.nanoTime();
         // Count completed dispatches, including explicit declines. A recovery
         // dispatch may involve both a lookup and a charge HTTP request.
         metrics.counter("pg.confirmed").increment();
-        return transactions.finish(order, result);
+        Receipt receipt = transactions.finish(order, result);
+        if (!recover && log.isDebugEnabled()) {
+            log.debug("checkout order={} beginUs={} gatewayUs={} finishUs={}",
+                    order.id(), beginNanos / 1000, (confirmed - sent) / 1000,
+                    (System.nanoTime() - confirmed) / 1000);
+        }
+        return receipt;
     }
 
     public void recover() {
@@ -66,7 +75,7 @@ public class PaymentService {
             Long id = transactions.claimDue();
             if (id == null) break;
             Order order = transactions.paying(id);
-            if (order != null) dispatch(order, true);
+            if (order != null) dispatch(order, true, 0);
         }
     }
 
