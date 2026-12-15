@@ -1,11 +1,10 @@
 # 로컬 인프라 실행
 
-Docker Engine과 Compose v2가 설치된 Linux 또는 WSL2 Ubuntu를 기준으로 한다. Windows의 C:\traffic은 WSL에서 /mnt/c/traffic이다. 첫 실행 시 공개 이미지 다운로드가 필요하다. 유료 서비스나 외부 API 키는 사용하지 않는다.
+Docker Engine과 Compose v2가 설치된 Linux 또는 WSL2 Ubuntu를 기준으로 한다. 명령은 저장소 루트 기준이다. 첫 실행 시 공개 이미지 다운로드가 필요하다. 유료 서비스나 외부 API 키는 사용하지 않는다.
 
 이전 버전의 MySQL 볼륨이 있다면 [재고 복구 가이드](stock-recovery.md)의 002와 [트래픽 격리 가이드](traffic-isolation.md)의 003 마이그레이션을 순서대로 적용한다.
 
 ```sh
-cd /mnt/c/traffic
 docker compose config -q
 docker compose up -d
 docker compose ps -a
@@ -51,13 +50,14 @@ infra/
   mysql/003-regular.sql
   prometheus/prometheus.yml
   grafana/datasource.yml
+  grafana/dashboards/        # 주문·결제 및 지속 부하 대시보드
 app/src/
-  main/java/io/timedeal/     # 도메인별 queue, inventory, order, payment, coupon, outbox 예정
-  main/resources/            # Spring 설정과 Lua 예정
-  test/java/io/timedeal/     # 동시성·복구 통합 테스트 예정
-pg-simulator/                # 독립 PG 프로세스 예정
-load/                        # k6 시나리오 예정
-ops/reconciliation/          # 정산 검증 예정
+  main/java/io/timedeal/     # queue, inventory, order, payment
+  main/resources/            # Spring 설정과 Lua
+  test/java/io/timedeal/     # 동시성·복구 통합 테스트
+pg-simulator/                # 독립 PG 프로세스
+load/                        # k6 시나리오
+ops/reconciliation/          # 정산 검증
 docs/
   architecture.md
   local.md

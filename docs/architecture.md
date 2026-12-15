@@ -1,6 +1,6 @@
 # 타임딜 주문·결제 엔진 설계
 
-이 문서는 전체 목표 설계다. 입장 제어와 재고 전략은 [Step 2 가이드](step2.md), 결제·만료·이벤트 복구는 [Step 3 가이드](step3.md)를 참고한다.
+현재 구현의 경계와 제약을 설명한다. [설계 결정 기록](adr/README.md)에서 대안과 재검토 조건을 확인할 수 있다. 입장 제어와 재고 전략은 [Step 2 가이드](step2.md), 결제·만료·이벤트 복구는 [Step 3 가이드](step3.md)를 참고한다.
 
 ## 1. 전체 흐름
 
@@ -23,21 +23,42 @@
  Grafana ──► Prometheus ◄── Actuator (pull) / k6 (remote write)
 ```
 
-Step 1에서 실행할 대상은 인프라다. API, 워커, PG, 부하 발생 시나리오는 후속 단계의 설계다. 초기에는 하나의 애플리케이션과 별도 PG 프로세스를 둔다. API와 워커는 같은 코드에서 실행 역할을 분리할 수 있게 한다. 단일 JVM에서는 스레드와 DB 풀 경합이 남으므로 실험에 실행 방식과 풀 크기를 기록한다.
+[트래픽 격리](traffic-isolation.md) 구성은 같은 JAR을 flash와 regular 두 JVM으로 실행한다. 일반 판매는 대기열을 거치지 않으며 별도 입장권 UUID로 예약한다. 위 다이어그램의 TX1부터 같은 주문·결제 모델을 사용한다. 공통 워커와 쿠폰 소비자는 flash에서 실행한다. shared는 같은 풀에서 두 경로를 비교하는 프로필이다.
 
 ### 경계와 가정
 
 - 하나의 딜은 단일 가격의 쿠폰 상품이다. 구매자당 주문은 취소·만료 포함 1회, 주문당 1개, 결제 1건이다. 통신 재시도는 기존 주문을 조회한다. 환불·부분 승인·재구매는 제외한다. 구매자 ID는 인증된 주체 기준이며 실험에서는 가상 ID를 쓴다.
 - 선착순 기준은 Redis가 등록을 처리한 순서다. 입장 기회를 FIFO로 제공한다. 동시 입장 구간에서는 먼저 예약을 커밋한 사람이 재고를 확보한다. 엄격하게 앞 순번에 재고를 배정해야 한다면 발급 전에 순번대로 재고를 예약해야 하며 미응답자에 의한 재고 점유 비용이 생긴다.
-- MVC + JPA/QueryDSL로 시작한다. 트랜잭션 내 JDBC 호출은 블로킹이다. WebFlux 비교 시 동일 유스케이스와 DB 풀을 유지하고 JDBC 작업 전체를 제한된 별도 스케줄러에서 실행한다. MVC 가상 스레드 효과는 별도 변수로 둔다.
-- 포트는 QueueStore, StockStrategy, PaymentGateway, EventPublisher로 구분한다. 도메인과 유스케이스가 HTTP 프레임워크나 특정 락 구현에 의존하지 않게 한다.
+- Spring MVC와 블로킹 JPA·JDBC를 사용한다. QueryDSL은 빌드에만 등록했다. WebFlux와 가상 스레드 비교는 미실시다.
+- WaitingQueue는 Lua 스크립트를 호출하고 StockEngine은 재고 전략을 선택한다. 결제 요청과 승인 판정은 순수 Java 도메인에 두고 PG 호출과 DB 변경은 각각 PaymentGateway와 PaymentTransactions가 담당한다.
 
 ## 2. 핵심 ERD
 
 ```mermaid
 erDiagram
     DEALS ||--|| INVENTORY : owns
+    DEALS ||--o| REGULAR_SALES : classifies
     INVENTORY ||--o{ ORDERS : reserves
+    INVENTORY ||--o| STOCK_RECOVERY : schedules
+    ORDERS ||--o{ STOCK_MOVEMENTS : records
+    REGULAR_SALES {
+        bigint deal_id PK,FK
+    }
+    STOCK_MOVEMENTS {
+        bigint deal_id PK
+        bigint inventory_version PK
+        bigint order_id FK
+        string reason
+        smallint delta
+        int available_after
+    }
+    STOCK_RECOVERY {
+        bigint deal_id PK,FK
+        datetime next_run_at
+        binary lease_token
+        int failures
+        datetime last_success_at
+    }
     ORDERS ||--o| PAYMENTS : pays
     PAYMENTS ||--o{ OUTBOX_EVENTS : emits
     ORDERS ||--o| COUPONS : grants
@@ -92,11 +113,11 @@ erDiagram
     }
 ```
 
-실제 제약은 [초기화 SQL](../infra/mysql/001-schema.sql)에 있다. 딜과 재고는 함께 생성한다. orders의 (deal_id, buyer_id), outbox_events의 (payment_id, event_type)는 각각 복합 유일 키다. 소비 이력과 Outbox는 event_id로 논리적으로 연결한다. 소비자는 발행 테이블의 보관 주기에 의존하지 않는다. 시간은 UTC, 원화는 정수로 저장한다.
+실제 제약은 [주문·결제](../infra/mysql/001-schema.sql), [재고 변경과 복구](../infra/mysql/002-stock-recovery.sql), [일반 판매](../infra/mysql/003-regular.sql) SQL에 있다. 딜과 재고는 함께 생성한다. orders의 (deal_id, buyer_id), outbox_events의 (payment_id, event_type)는 각각 복합 유일 키다. 소비 이력과 Outbox는 event_id로 논리적으로 연결한다. 소비자는 발행 테이블의 보관 주기에 의존하지 않는다. 시간은 UTC, 원화는 정수로 저장한다.
 
 ## 3. 입장 제어와 재고 전략
 
-1. 딜별 키에 동일한 해시 태그를 사용한다. 등록 Lua에서 기존 회원 순번을 먼저 조회한 뒤 신규 등록만 INCR와 ZADD NX로 처리한다. ZSET score는 딜별 증가 순번이며 member는 구매자 ID다. 재접속해도 순번이 밀리지 않는다.
+1. 딜별 키에 동일한 해시 태그를 사용한다. 등록 Lua에서 기존 회원 순번을 먼저 조회한 뒤 신규 등록만 INCR와 ZADD로 처리한다. ZSET score는 딜별 증가 순번이며 member는 구매자 ID다. 재접속해도 순번이 밀리지 않는다.
 2. 조회 과다는 사용자별 토큰 버킷과 재조회 지연으로 제한한다. 별도의 딜별 발급 예산과 활성 입장권 상한을 적용한다. Lua 한 번에 소량만 선두에서 꺼내 구매자·딜에 묶인 임의 입장권을 TTL과 함께 기록한다. 응답 유실 시 같은 입장권을 조회한다.
 3. 주문 재시도는 기존 주문을 먼저 확인한다. 신규 주문만 입장권과 판매 시간을 검증한다. MySQL 유일 키로 중복 사용을 막는다. Redis 장애 시 신규 입장을 중지하고 기존 결제·복구는 계속한다. AOF everysec로 유실된 대기 순번은 DB에서 복원할 수 없다. 재시작 시 발급을 정지하고 대기열 손실 여부와 미처리 예약을 확인한다.
 
@@ -107,7 +128,7 @@ erDiagram
 | Redisson | 딜 락 획득 후 TX1, 커밋 후 해제. 소유권 유실에 대비해 DB 조건부 차감 유지 | 락 획득 시간, 타임아웃 |
 | Redis Lua | 요청별 임시 선점 후 TX1에서 조건부 차감. 실패 확정 시 한 번만 반환 | Redis 지연, 미확정 선점, 보정 지연 |
 
-모든 경로의 성공 기준은 MySQL 재고 차감과 주문 생성의 동시 커밋이다. 재고는 0 미만으로 내리지 않고 모든 갱신에서 version을 증가시킨다. Lua 경로도 최종 DB 쓰기 경합은 남는다. DB 커밋 결과가 불명확하면 선점을 즉시 반환하지 않고 admission_id로 대조한다. Redis 카운터 재구축 시 신규 선점 차단 후 진행 중인 TX1을 정리하고 DB 잔량에서 다시 시작한다.
+모든 경로의 성공 기준은 MySQL 재고 차감과 주문 생성의 동시 커밋이다. 재고는 0 미만으로 내리지 않고 모든 갱신에서 version을 증가시킨다. Lua 경로도 최종 DB 쓰기 경합은 남는다. DB 결과가 불명확하면 선점을 즉시 풀지 않는다. [복구 워커](stock-recovery.md)가 MySQL 버전과 잔량을 기준으로 Redis에서 미만료 선점 수를 빼고 보정한다. 유실된 대기 순번은 복구 대상에서 제외한다.
 
 직접 예약 실험과 대기열 포함 실험을 분리한다. 같은 딜 재고·도착률·DB 풀·인스턴스 수로 비교하며 분산 락 실험에는 앱 2개 이상을 사용한다. 품절 응답을 성공 주문 TPS에 넣지 않는다. 초기 경쟁 구간과 매진 이후 구간을 분리해 p95/p99, 성공 커밋 수, 기술 오류율을 기록한다.
 
@@ -115,7 +136,7 @@ erDiagram
 
 | 경계 | 원자적으로 처리할 변경 | 실패 처리 |
 |---|---|---|
-| TX1 예약 | 재고 1개 차감 + RESERVED 주문과 가격 스냅샷 생성 | 삽입 충돌 시 전체 롤백 |
+| TX1 예약 | 재고 1개 차감 + RESERVED 주문과 가격 스냅샷 + 재고 변경 이력 | 삽입 충돌 시 전체 롤백 |
 | TX2 결제 시작 | 미만료 RESERVED → PAYING + PENDING 결제 저장 | 같은 키와 동일 요청이면 기존 상태 반환, 다른 내용이면 409 |
 | 트랜잭션 외부 | 고정된 가맹점 결제 키로 PG 요청 | 시간 초과 시 UNKNOWN으로 남기고 PG 조회 |
 | TX3 승인 | 결제 APPROVED + 주문 PAID + 승인 Outbox 저장 | PG 승인 후 DB 실패 시 PENDING 또는 UNKNOWN을 재조회해 같은 전이 수행 |
@@ -129,7 +150,7 @@ erDiagram
 
 ## 5. 정산 기준
 
-진행 중에는 딜별로 초기 재고 − 가용 재고 = RESERVED + PAYING + PAID 주문 수다. 부하 종료 직후에는 미확정 결제, 잔여 예약, 발행 대기, 소비 지연, 미해결 DLQ를 먼저 집계한다. 제한 시간 내 수렴하지 않으면 정산 미완료로 보고한다.
+진행 중에는 딜별로 초기 재고 − 가용 재고 = RESERVED + PAYING + PAID 주문 수다. 정산기는 미확정 주문과 발급 누락을 대조한다. DLQ는 별도로 [운영 절차](step3.md)에 따라 확인한다. 제한 시간 내 수렴하지 않으면 정산 미완료로 보고한다.
 
 - 수렴 후 초기 재고 − 가용 재고 = PAID 주문 수 = APPROVED 결제 건수 = 발급 쿠폰 수
 - 승인 금액 합계 = PAID 주문의 가격 스냅샷 합계. 고정 단가라면 단가 × 차감 수량과도 일치해야 한다.
