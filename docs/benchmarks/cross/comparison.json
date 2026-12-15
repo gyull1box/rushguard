@@ -1,0 +1,191 @@
+{
+  "checkoutP95": {
+    "legacyMs": [
+      131,
+      96,
+      94
+    ],
+    "walMs": [
+      71,
+      64,
+      60
+    ],
+    "legacyMedianMs": 96,
+    "walMedianMs": 64,
+    "pairReductionPct": [
+      45.8,
+      33.33,
+      36.17
+    ],
+    "medianPairReductionPct": 36.17,
+    "improvedPairs": 3
+  },
+  "checkoutP99": {
+    "legacyMs": [
+      299,
+      129.02000000000044,
+      120
+    ],
+    "walMs": [
+      105,
+      98,
+      91
+    ],
+    "legacyMedianMs": 129.02000000000044,
+    "walMedianMs": 98,
+    "pairReductionPct": [
+      64.88,
+      24.04,
+      24.17
+    ],
+    "medianPairReductionPct": 24.17,
+    "improvedPairs": 3
+  },
+  "earlyP95": {
+    "legacyMs": [
+      122,
+      113.04999999999995,
+      102
+    ],
+    "walMs": [
+      85,
+      82.04999999999995,
+      71.04999999999995
+    ],
+    "legacyMedianMs": 113.04999999999995,
+    "walMedianMs": 82.04999999999995,
+    "pairReductionPct": [
+      30.33,
+      27.42,
+      30.34
+    ],
+    "medianPairReductionPct": 30.33,
+    "improvedPairs": 3
+  },
+  "lateP95": {
+    "legacyMs": [
+      238,
+      70,
+      101
+    ],
+    "walMs": [
+      51,
+      46,
+      51
+    ],
+    "legacyMedianMs": 101,
+    "walMedianMs": 51,
+    "pairReductionPct": [
+      78.57,
+      34.29,
+      49.5
+    ],
+    "medianPairReductionPct": 49.5,
+    "improvedPairs": 3
+  },
+  "paymentP95": {
+    "legacyMs": [
+      102.032744,
+      71.69682649999999,
+      69.433867
+    ],
+    "walMs": [
+      47.030215,
+      38.40313724999997,
+      37.981727849999984
+    ],
+    "legacyMedianMs": 71.69682649999999,
+    "walMedianMs": 38.40313724999997,
+    "pairReductionPct": [
+      53.91,
+      46.44,
+      45.3
+    ],
+    "medianPairReductionPct": 46.44,
+    "improvedPairs": 3
+  },
+  "orderP95": {
+    "legacyMs": [
+      27.562761,
+      17.997715799999995,
+      18.634945
+    ],
+    "walMs": [
+      19.987224,
+      16.739092649999996,
+      17.189301449999995
+    ],
+    "legacyMedianMs": 18.634945,
+    "walMedianMs": 17.189301449999995,
+    "pairReductionPct": [
+      27.48,
+      6.99,
+      7.76
+    ],
+    "medianPairReductionPct": 7.76,
+    "improvedPairs": 3
+  },
+  "lateGatewayP95": {
+    "legacyMs": [
+      97.857,
+      35.442,
+      41.462
+    ],
+    "walMs": [
+      12.382,
+      11.481,
+      12.044
+    ],
+    "legacyMedianMs": 41.462,
+    "walMedianMs": 12.044,
+    "pairReductionPct": [
+      87.35,
+      67.61,
+      70.95
+    ],
+    "medianPairReductionPct": 70.95,
+    "improvedPairs": 3
+  },
+  "lateLedgerP95": {
+    "legacyMs": [
+      94.294,
+      33.409,
+      39.256
+    ],
+    "walMs": [
+      10.156,
+      9.522,
+      10.067
+    ],
+    "legacyMedianMs": 39.256,
+    "walMedianMs": 10.067,
+    "pairReductionPct": [
+      89.23,
+      71.5,
+      74.36
+    ],
+    "medianPairReductionPct": 74.36,
+    "improvedPairs": 3
+  },
+  "lateCouponP95": {
+    "legacyMs": [
+      492.627,
+      320.096,
+      341.825
+    ],
+    "walMs": [
+      305.329,
+      300.941,
+      308.21
+    ],
+    "legacyMedianMs": 341.825,
+    "walMedianMs": 305.329,
+    "pairReductionPct": [
+      38.02,
+      5.98,
+      9.83
+    ],
+    "medianPairReductionPct": 9.83,
+    "improvedPairs": 3
+  }
+}

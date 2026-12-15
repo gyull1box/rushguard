@@ -1,0 +1,379 @@
+{
+  "run": {
+    "seconds": 900,
+    "rate": 8,
+    "stock": 7280,
+    "k6": {
+      "deal": "1",
+      "phase": "payment",
+      "profile": "soak",
+      "durationMs": 900100.15079,
+      "iterations": {
+        "count": 7201,
+        "rate": 8.000220857289964
+      },
+      "dropped_iterations": {
+        "rate": 0,
+        "count": 0
+      },
+      "technical_errors": {
+        "fails": 7201,
+        "rate": 0,
+        "passes": 0
+      },
+      "registered": {
+        "count": 7201,
+        "rate": 8.000220857289964
+      },
+      "admitted": {
+        "count": 7201,
+        "rate": 8.000220857289964
+      },
+      "reserved": {
+        "count": 7201,
+        "rate": 8.000220857289964
+      },
+      "approved_sync": {
+        "count": 7201,
+        "rate": 8.000220857289964
+      },
+      "deferred": {},
+      "throttled": {},
+      "sold_out": {},
+      "admission_ms": {
+        "med": 1,
+        "p(95)": 2,
+        "p(99)": 3,
+        "max": 99,
+        "avg": 1.4896542146924039
+      },
+      "order_ms": {
+        "avg": 12.968705300930404,
+        "med": 11.341616,
+        "p(95)": 18.634945,
+        "p(99)": 47.491294,
+        "max": 230.481655
+      },
+      "payment_ms": {
+        "med": 47.461316,
+        "p(95)": 69.433867,
+        "p(99)": 96.613422,
+        "max": 319.309299,
+        "avg": 50.3065011724761
+      },
+      "checkout_ms": {
+        "p(99)": 120,
+        "max": 488,
+        "avg": 65.28884877100403,
+        "med": 61,
+        "p(95)": 94
+      },
+      "early_checkout_ms": {
+        "avg": 68.01180555555555,
+        "med": 62,
+        "p(95)": 102,
+        "p(99)": 167.6099999999999,
+        "max": 488
+      },
+      "late_checkout_ms": {
+        "p(95)": 101,
+        "p(99)": 120.59999999999991,
+        "max": 311,
+        "avg": 69.60097154753643,
+        "med": 65
+      },
+      "early_admission_ms": {
+        "avg": 2.036111111111111,
+        "med": 2,
+        "p(95)": 3,
+        "p(99)": 5,
+        "max": 99
+      },
+      "early_order_ms": {
+        "p(95)": 21.457657449999978,
+        "p(99)": 57.33384705999955,
+        "max": 202.765555,
+        "avg": 14.017610593055567,
+        "med": 11.4839415
+      },
+      "early_payment_ms": {
+        "p(99)": 113.5077412699998,
+        "max": 319.309299,
+        "avg": 51.402724552777826,
+        "med": 46.7438105,
+        "p(95)": 81.3703603
+      },
+      "late_admission_ms": {
+        "med": 1,
+        "p(95)": 2,
+        "p(99)": 2,
+        "max": 4,
+        "avg": 1.3157529493407356
+      },
+      "late_order_ms": {
+        "avg": 13.602758841082588,
+        "med": 12.025704,
+        "p(95)": 19.619155,
+        "p(99)": 40.0413809999995,
+        "max": 228.867048
+      },
+      "late_payment_ms": {
+        "p(99)": 102.8171107999997,
+        "max": 144.479283,
+        "avg": 54.16612798473274,
+        "med": 50.580448,
+        "p(95)": 80.388691
+      }
+    },
+    "ledgerMode": "legacy",
+    "timings": true,
+    "reconciliation": {
+      "db_ok": true,
+      "orders": 7201,
+      "deducted": 7201,
+      "paid": 7201,
+      "approved": 7201,
+      "coupons": 7201,
+      "approvedKrw": 72010000,
+      "orderKrw": 72010000,
+      "pending": 0,
+      "undelivered": 0,
+      "badOrders": [],
+      "pgRows": 7201,
+      "ledgerMismatch": 0,
+      "stockMovements": 7201,
+      "redisLeft": 79,
+      "redisPending": 0,
+      "passed": true
+    },
+    "passed": true
+  },
+  "observation": {
+    "passed": true,
+    "gates": {
+      "checkoutAndLedger": true,
+      "sampling": true,
+      "noConnectionTimeout": true,
+      "noFailedEvents": true,
+      "drained": true
+    },
+    "loadSamples": 89,
+    "medianWindowSamples": 17,
+    "maxGapSeconds": 10.07,
+    "gcPauseDelta": 105,
+    "timeoutDelta": 0,
+    "metrics": {
+      "heapMiB": {
+        "firstMedian": 52.763,
+        "lastMedian": 48.24,
+        "peak": 63.794,
+        "final": 44.966
+      },
+      "oldMiB": {
+        "firstMedian": 39.539,
+        "lastMedian": 33.609,
+        "peak": 40.078,
+        "final": 33.526
+      },
+      "liveMiB": {
+        "firstMedian": 39.539,
+        "lastMedian": 33.6,
+        "peak": 40.078,
+        "final": 33.469
+      },
+      "threads": {
+        "firstMedian": 46,
+        "lastMedian": 47,
+        "peak": 49,
+        "final": 52
+      },
+      "files": {
+        "firstMedian": 134,
+        "lastMedian": 134,
+        "peak": 135,
+        "final": 102
+      },
+      "cpuPct": {
+        "firstMedian": 1.19,
+        "lastMedian": 0.47,
+        "peak": 5.24,
+        "final": 0.1
+      },
+      "active": {
+        "firstMedian": 0,
+        "lastMedian": 0,
+        "peak": 3,
+        "final": 0
+      },
+      "waiting": {
+        "firstMedian": 0,
+        "lastMedian": 0,
+        "peak": 0,
+        "final": 0
+      },
+      "acquireMaxMs": {
+        "firstMedian": 0.565,
+        "lastMedian": 0.537,
+        "peak": 0.679,
+        "final": 0.537
+      },
+      "redisMiB": {
+        "firstMedian": 1.345,
+        "lastMedian": 1.345,
+        "peak": 1.384,
+        "final": 1.323
+      },
+      "redisKeys": {
+        "firstMedian": 19,
+        "lastMedian": 19,
+        "peak": 23,
+        "final": 2
+      },
+      "unresolved": {
+        "firstMedian": 0,
+        "lastMedian": 0,
+        "peak": 1,
+        "final": 0
+      },
+      "outbox": {
+        "firstMedian": 1,
+        "lastMedian": 1,
+        "peak": 3,
+        "final": 0
+      },
+      "outboxAgeMs": {
+        "firstMedian": 66,
+        "lastMedian": 80,
+        "peak": 266,
+        "final": 0
+      },
+      "unissued": {
+        "firstMedian": 1,
+        "lastMedian": 1,
+        "peak": 3,
+        "final": 0
+      },
+      "failed": {
+        "firstMedian": 0,
+        "lastMedian": 0,
+        "peak": 0,
+        "final": 0
+      },
+      "breaker": {
+        "firstMedian": 0,
+        "lastMedian": 0,
+        "peak": 0,
+        "final": 0
+      },
+      "lagMax": {
+        "firstMedian": 0.0,
+        "lastMedian": 0.0,
+        "peak": 0.0,
+        "final": 0.0
+      }
+    },
+    "dbIntervalsMs": {
+      "ordersPerWindow": 1440,
+      "orderToDecision": {
+        "earlyP95": 84.719,
+        "lateP95": 78.615,
+        "max": 319.772
+      },
+      "decisionToPublish": {
+        "earlyP95": 281.407,
+        "lateP95": 280.736,
+        "max": 848.797
+      },
+      "decisionToCoupon": {
+        "earlyP95": 287.32,
+        "lateP95": 281.601,
+        "max": 1699.133
+      },
+      "orderToCoupon": {
+        "earlyP95": 343.459,
+        "lateP95": 341.825,
+        "max": 2018.905
+      }
+    },
+    "pgHttp": {
+      "chargeRequests": 7201,
+      "repeatedPostKeys": 0,
+      "lookupFoundKeys": 0,
+      "lookupMisses": 0,
+      "lookupFoundWithOnePost": 0,
+      "timeoutWarnings": 0
+    }
+  },
+  "paymentWindows": [
+    {
+      "orders": 1440,
+      "paired": 1440,
+      "p95Ms": {
+        "begin": 12.637,
+        "gateway": 41.012,
+        "finish": 13.893,
+        "ledger": 37.924,
+        "commit": 16.137,
+        "outsideLedger": 3.257,
+        "outsideCommit": 21.091,
+        "transactions": 29.672
+      }
+    },
+    {
+      "orders": 1440,
+      "paired": 1440,
+      "p95Ms": {
+        "begin": 10.77,
+        "gateway": 34.674,
+        "finish": 10.925,
+        "ledger": 32.204,
+        "commit": 13.312,
+        "outsideLedger": 2.387,
+        "outsideCommit": 20.382,
+        "transactions": 20.103
+      }
+    },
+    {
+      "orders": 1441,
+      "paired": 1441,
+      "p95Ms": {
+        "begin": 11.178,
+        "gateway": 34.489,
+        "finish": 11.173,
+        "ledger": 32.409,
+        "commit": 13.9,
+        "outsideLedger": 2.274,
+        "outsideCommit": 20.206,
+        "transactions": 20.888
+      }
+    },
+    {
+      "orders": 1440,
+      "paired": 1440,
+      "p95Ms": {
+        "begin": 16.996,
+        "gateway": 41.741,
+        "finish": 13.775,
+        "ledger": 39.608,
+        "commit": 16.493,
+        "outsideLedger": 2.278,
+        "outsideCommit": 21.353,
+        "transactions": 31.36
+      }
+    },
+    {
+      "orders": 1440,
+      "paired": 1440,
+      "p95Ms": {
+        "begin": 16.272,
+        "gateway": 41.462,
+        "finish": 15.54,
+        "ledger": 39.256,
+        "commit": 18.703,
+        "outsideLedger": 2.296,
+        "outsideCommit": 21.639,
+        "transactions": 30.894
+      }
+    }
+  ]
+}
