@@ -75,10 +75,11 @@ def run(args, root):
         broker, _, base, _ = start(stack, root, Path(tmp),
             SimpleNamespace(port=int(os.getenv("MYSQL_PORT","3306"))),
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
-            lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode)
+            lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode,
+            permits=args.permits)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
-                   VUS="32", SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
+                   VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
                    REPORT=str(root/"k6.json"), K6_NO_USAGE_REPORT="true")
         with (root/"samples.jsonl").open("w") as stream:
             def collect(phase):
@@ -112,7 +113,7 @@ def run(args, root):
         passed = (proc.returncode==0 and result["passed"] and expected >= seconds*rate-1
                   and k6["reserved"]["count"] == expected and not k6["technical_errors"]["rate"]
                   and not k6["dropped_iterations"]["count"])
-        report = dict(seconds=seconds, rate=rate, stock=stock, k6=k6,
+        report = dict(seconds=seconds, rate=rate, vus=args.vus, permits=args.permits, stock=stock, k6=k6,
                       ledgerMode=args.ledger_mode, timings=args.timings,
                       reconciliation=result, passed=passed)
         (root/"report.json").write_text(json.dumps(report,indent=2))
@@ -127,9 +128,12 @@ if __name__ == "__main__":
     parser.add_argument("--timings", action="store_true", help="Trace transaction and PG durations for local analysis")
     parser.add_argument("--seconds", type=int, default=900)
     parser.add_argument("--rate", type=int, default=8)
+    parser.add_argument("--vus", type=int, default=32)
+    parser.add_argument("--permits", type=int, default=50)
     args = parser.parse_args()
-    if not 60 <= args.seconds <= 6600 or not 1 <= args.rate <= 50:
-        parser.error("seconds must be 60..6600 and rate must be 1..50")
+    if not (60 <= args.seconds <= 6600 and 1 <= args.rate <= 200
+            and 1 <= args.vus <= 256 and 1 <= args.permits <= 200):
+        parser.error("seconds must be 60..6600 and rate and permits 1..200, vus 1..256")
     root = Path("load/results") / ("soak-"+str(time.time_ns()))
     root.mkdir(parents=True)
     print(root,flush=True)
