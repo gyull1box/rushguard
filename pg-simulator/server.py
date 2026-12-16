@@ -11,10 +11,18 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 parser = argparse.ArgumentParser()
 parser.add_argument("--bind", default="127.0.0.1")
 parser.add_argument("--port", type=int, default=8091)
+parser.add_argument("--backlog", type=int, default=ThreadingHTTPServer.request_queue_size)
 parser.add_argument("--db", default="pg-simulator/ledger.sqlite")
 parser.add_argument("--timings", action="store_true")
 parser.add_argument("--ledger-mode", choices=("legacy", "wal"), default="wal")
 args = parser.parse_args()
+if args.backlog < 1:
+    parser.error("backlog must be positive")
+
+
+class ProcessorServer(ThreadingHTTPServer):
+    request_queue_size = args.backlog
+
 
 @contextmanager
 def ledger(server):
@@ -113,7 +121,7 @@ with closing(sqlite3.connect(args.db, check_same_thread=False)) as db:
     db.execute("PRAGMA synchronous=FULL")
     db.execute("CREATE TABLE IF NOT EXISTS charges (merchant_id TEXT PRIMARY KEY, "
                "amount INTEGER NOT NULL, status TEXT NOT NULL, reference TEXT UNIQUE NOT NULL)")
-    with ThreadingHTTPServer((args.bind, args.port), Processor) as server:
+    with ProcessorServer((args.bind, args.port), Processor) as server:
         server.daemon_threads = False  # drain handlers before closing the shared DB
         server.mode = "normal"
         server.writer = Lock()

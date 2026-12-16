@@ -1,5 +1,6 @@
 """Sustained local checkout test. Run from the repository root with dedicated services."""
 import argparse
+import hashlib
 from contextlib import ExitStack, closing
 import json
 import os
@@ -67,6 +68,8 @@ def reconcile(db, deal, expected, output, stock):
 
 def run(args, root):
     seconds, rate = args.seconds, args.rate
+    jar = Path(args.app_jar or "target/timedeal-0.1.0-SNAPSHOT.jar")
+    digest = hashlib.sha256(jar.read_bytes()).hexdigest()
     stock = seconds*rate + rate*10
     with connect() as db, tempfile.TemporaryDirectory() as tmp, ExitStack() as stack:
         with db.cursor() as c:
@@ -76,7 +79,7 @@ def run(args, root):
             SimpleNamespace(port=int(os.getenv("MYSQL_PORT","3306"))),
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
             lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode,
-            permits=args.permits, app_jar=args.app_jar)
+            permits=args.permits, app_jar=args.app_jar, coupon_case=args.coupon_case)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
@@ -114,6 +117,7 @@ def run(args, root):
                   and k6["reserved"]["count"] == expected and not k6["technical_errors"]["rate"]
                   and not k6["dropped_iterations"]["count"])
         report = dict(seconds=seconds, rate=rate, vus=args.vus, permits=args.permits, stock=stock, k6=k6,
+                      couponCase=args.coupon_case, jarSha256=digest,
                       ledgerMode=args.ledger_mode, timings=args.timings,
                       reconciliation=result, passed=passed)
         (root/"report.json").write_text(json.dumps(report,indent=2))
@@ -128,6 +132,7 @@ if __name__ == "__main__":
     parser.add_argument("--timings", action="store_true", help="Trace transaction and PG durations for local analysis")
     parser.add_argument("--seconds", type=int, default=900)
     parser.add_argument("--rate", type=int, default=8)
+    parser.add_argument("--coupon-case", choices=list("ABCD"), help="A/B shared, C/D isolated, B/D batched")
     parser.add_argument("--app-jar", help="Local Spring Boot JAR for controlled comparisons")
     parser.add_argument("--vus", type=int, default=32)
     parser.add_argument("--permits", type=int, default=50)

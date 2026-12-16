@@ -75,7 +75,7 @@ def ready(proc, check):
 
 
 def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
-          timings=False, ledger_mode="wal", permits=None, app_jar=None):
+          timings=False, ledger_mode="wal", permits=None, app_jar=None, coupon_case=None):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -91,6 +91,16 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
                        *(["--timings"] if timings else []))
     ready(simulator, lambda: call(pg+"/health", method="GET")["mode"] == "normal")
     ready(broker, lambda: address.exists() and address.read_text().strip())
+    coupon_args = []
+    if coupon_case is not None:
+        if not flash_only or coupon_case not in ("A", "B", "C", "D"):
+            raise ValueError("Coupon experiment requires a flash-only A/B/C/D run")
+        isolated = coupon_case in ("C", "D")
+        mode = "batch" if coupon_case in ("B", "D") else "record"
+        coupon_args = [f"--spring.kafka.listener.ack-mode={mode}",
+                       "--spring.kafka.listener.concurrency=1",
+                       f"--payment.coupon.isolated={str(isolated).lower()}",
+                       f"--spring.datasource.hikari.maximum-pool-size={7 if isolated else 8}"]
     apps = []
     for lane in (("flash",) if flash_only else ("flash", "regular")):
         number = port()
@@ -102,6 +112,7 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
                       "/timedeal?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=DISABLED",
                       "--spring.kafka.bootstrap-servers="+address.read_text().strip(), "--payment.pg="+pg,
                       *([f"--deal.queue.permits-per-second={permits}"] if permits else []),
+                      *coupon_args,
                       *(["--logging.level.io.timedeal.payment.PaymentService=DEBUG"] if timings else []))
         apps.append((url(number), proc))
     for base, proc in apps:

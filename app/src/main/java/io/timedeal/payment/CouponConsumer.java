@@ -6,6 +6,8 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.util.*;
 import org.apache.kafka.clients.consumer.ConsumerRecord;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.slf4j.LoggerFactory;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.jdbc.support.JdbcTransactionManager;
 import org.springframework.context.annotation.*;
@@ -29,6 +31,7 @@ class CouponConsumer {
 
     // Keep Boot's primary datasource, JPA manager and JdbcTemplate unchanged.
     @Bean(defaultCandidate=false, destroyMethod="close")
+    @ConditionalOnProperty(name="payment.coupon.isolated", havingValue="true", matchIfMissing=true)
     @Qualifier("couponPool")
     static HikariDataSource couponPool(DataSourceProperties properties) {
         var pool = properties.initializeDataSourceBuilder().type(HikariDataSource.class).build();
@@ -39,8 +42,10 @@ class CouponConsumer {
         return pool;
     }
 
-    CouponConsumer(ObjectMapper json, @Qualifier("couponPool") HikariDataSource pool) {
+    CouponConsumer(ObjectMapper json, HikariDataSource primary,
+                   @Qualifier("couponPool") Optional<HikariDataSource> dedicated) {
         this.json = json;
+        var pool = dedicated.orElse(primary);
         this.tx = new TransactionTemplate(new JdbcTransactionManager(pool));
         this.db = new JdbcTemplate(pool);
     }
@@ -53,8 +58,42 @@ class CouponConsumer {
         return new DefaultErrorHandler(dlq, new FixedBackOff(250, 2));
     }
 
-    @KafkaListener(topics=PaymentService.TOPIC, groupId=GROUP, batch="true",
-            properties="max.poll.records=32")
+    @Bean
+    @ConditionalOnProperty(name="spring.kafka.listener.ack-mode", havingValue="batch")
+    BatchDelivery batchDelivery() {
+        logDelivery("batch");
+        return new BatchDelivery();
+    }
+
+    @Bean
+    @ConditionalOnProperty(name="spring.kafka.listener.ack-mode", havingValue="record")
+    RecordDelivery recordDelivery() {
+        logDelivery("record");
+        return new RecordDelivery();
+    }
+
+    private void logDelivery(String mode) {
+        var pool = (HikariDataSource) db.getDataSource();
+        LoggerFactory.getLogger(CouponConsumer.class).info("Coupon delivery mode={} pool={}",
+                mode, pool.getPoolName());
+    }
+
+    class BatchDelivery {
+        @KafkaListener(topics=PaymentService.TOPIC, groupId=GROUP, batch="true",
+                properties="max.poll.records=32")
+        void consume(List<ConsumerRecord<String,String>> records) {
+            receiveBatch(records);
+        }
+    }
+
+    class RecordDelivery {
+        @KafkaListener(topics=PaymentService.TOPIC, groupId=GROUP, batch="false",
+                properties="max.poll.records=32")
+        void consume(String payload) throws JsonProcessingException {
+            receive(payload);
+        }
+    }
+
     void receiveBatch(List<ConsumerRecord<String,String>> records) {
         try {
             var events = new ArrayList<Event>();

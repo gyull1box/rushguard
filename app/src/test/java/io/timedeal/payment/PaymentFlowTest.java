@@ -81,7 +81,8 @@ class PaymentFlowTest {
         Path.of(ledger + "-wal").toFile().deleteOnExit();
         Path.of(ledger + "-shm").toFile().deleteOnExit();
         simulator = new ProcessBuilder(System.getProperty("python","python3"), "pg-simulator/server.py",
-                "--port", base.substring(base.lastIndexOf(':')+1), "--db", ledger.toString())
+                // Two recovery workers can submit eight simultaneous connections.
+                "--backlog", "16", "--port", base.substring(base.lastIndexOf(':')+1), "--db", ledger.toString())
                 .inheritIO().start();
         properties.add("payment.pg", () -> base);
     }
