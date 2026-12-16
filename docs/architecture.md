@@ -23,7 +23,7 @@
  Grafana ──► Prometheus ◄── Actuator (pull) / k6 (remote write)
 ```
 
-[트래픽 격리](traffic-isolation.md) 구성은 같은 JAR을 flash와 regular 두 JVM으로 실행한다. 일반 판매는 대기열을 거치지 않으며 별도 입장권 UUID로 예약한다. 위 다이어그램의 TX1부터 같은 주문·결제 모델을 사용한다. 공통 워커와 쿠폰 소비자는 flash에서 실행한다. shared는 같은 풀에서 두 경로를 비교하는 프로필이다.
+[트래픽 격리](traffic-isolation.md) 구성은 같은 JAR을 flash와 regular 두 JVM으로 실행한다. 일반 판매는 대기열을 거치지 않으며 별도 입장권 UUID로 예약한다. 위 다이어그램의 TX1부터 같은 주문·결제 모델을 사용한다. 공통 워커와 쿠폰 소비자는 flash에서 실행한다. shared는 같은 풀에서 두 주문 경로를 비교하는 프로필이다. [쿠폰 소비](benchmarks/coupon.md)는 전용 Hikari 연결 1개를 쓴다. payment,flash에서는 주문·결제·워커 7개와 쿠폰 1개로 총 8개다.
 
 ### 경계와 가정
 
@@ -140,7 +140,7 @@ erDiagram
 | TX2 결제 시작 | 미만료 RESERVED → PAYING + PENDING 결제 저장 | 같은 키와 동일 요청이면 기존 상태 반환, 다른 내용이면 409 |
 | 트랜잭션 외부 | 고정된 가맹점 결제 키로 PG 요청 | 시간 초과 시 UNKNOWN으로 남기고 PG 조회 |
 | TX3 승인 | 결제 APPROVED + 주문 PAID + 승인 Outbox 저장 | PG 승인 후 DB 실패 시 PENDING 또는 UNKNOWN을 재조회해 같은 전이 수행 |
-| TX4 발급 | 소비 이력과 쿠폰을 함께 저장 | 커밋 후 오프셋 확정, 재전달은 소비 이력으로 판별 |
+| TX4 발급 | 최대 32건의 소비 이력과 쿠폰을 함께 저장 | 커밋 후 오프셋 확정, 재전달은 소비 이력으로 판별 |
 
 - 결제 요청은 소유자 확인 후 주문 ID·구매자·서버 확정 금액으로 정규화하여 해시한다. 동일 주문에 다른 결제 키를 허용하지 않는다. PG가 키 기반 중복 방지와 거래 조회를 지원한다는 가정이 필요하다.
 - 만료 워커는 RESERVED → EXPIRED에 성공한 경우만 같은 트랜잭션에서 재고를 복구한다. PG의 확정 거절은 PAYING → CANCELLED와 DECLINED, 재고 복구를 함께 커밋한다. PAYING은 TTL로 반환하지 않는다. 조회 불능이 지속되면 운영 확인 대상으로 남긴다.

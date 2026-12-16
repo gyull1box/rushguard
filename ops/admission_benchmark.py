@@ -82,6 +82,7 @@ def main():
             results[label] = []
             with child(root/(label+".log"), "java", "-Xmx384m", "-jar", "target/timedeal-0.1.0-SNAPSHOT.jar",
                        "--server.address=127.0.0.1","--server.port="+str(number),"--spring.profiles.active=flash",
+                       "--spring.datasource.hikari.maximum-pool-size=8",  # no coupon listener in this scenario
                        "--deal.queue.adaptive="+str(adaptive).lower(),"--deal.queue.burst="+str(burst),
                        "--deal.strategy=PESSIMISTIC","--stock.recovery.enabled=false",
                        "--deal.queue.permits-per-second=50","--deal.queue.capacity="+str(capacity)) as proc:

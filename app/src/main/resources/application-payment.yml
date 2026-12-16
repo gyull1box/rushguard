@@ -16,7 +16,7 @@ spring:
         allow.auto.create.topics: false
     listener:
       concurrency: ${COUPON_CONCURRENCY:1}
-      ack-mode: record
+      ack-mode: batch
       missing-topics-fatal: false
 payment:
   outbox:

@@ -12,6 +12,10 @@ import java.time.Duration;
 import java.util.*;
 import java.util.concurrent.*;
 import org.apache.kafka.clients.consumer.KafkaConsumer;
+import org.apache.kafka.clients.consumer.ConsumerRecord;
+import org.springframework.kafka.listener.BatchListenerFailedException;
+import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.redisson.api.RedissonClient;
@@ -54,6 +58,8 @@ class PaymentFlowTest {
     @Autowired PaymentTransactions transactions;
     @Autowired OutboxRelay relay;
     @Autowired CouponConsumer coupons;
+    @Autowired HikariDataSource mainPool;
+    @Autowired @Qualifier("couponPool") HikariDataSource couponPool;
     @Autowired RedissonClient redis;
     @Autowired KafkaTemplate<String,String> kafka;
     @Autowired EmbeddedKafkaBroker broker;
@@ -387,14 +393,62 @@ class PaymentFlowTest {
         }
     }
 
+    private ConsumerRecord<String,String> event(int buyer) {
+        long id = order(buyer);
+        assertEquals("APPROVED",payments.pay(id,buyer,"batch-"+buyer,10000).status());
+        String payload = db.queryForObject("""
+                SELECT e.payload FROM outbox_events e JOIN payments p ON e.payment_id=p.id
+                WHERE p.order_id=?
+                """,String.class,id);
+        return new ConsumerRecord<>(PaymentService.TOPIC,0,buyer,"key-"+buyer,payload);
+    }
+
+    @Test void couponBatchCommitsOnceWithMainPoolExhausted() throws Exception {
+        assertNotSame(mainPool,couponPool);
+        assertEquals(1,couponPool.getMaximumPoolSize());
+        var a = event(1);
+        var b = event(2);
+        var held = new ArrayList<java.sql.Connection>();
+        try {
+            for (int i=0; i<mainPool.getMaximumPoolSize(); i++) held.add(mainPool.getConnection());
+            coupons.receiveBatch(List.of(a,b,a));
+            coupons.receiveBatch(List.of(b,a));
+        } finally {
+            for (var connection : held) connection.close();
+        }
+        assertEquals(2,count("SELECT COUNT(*) FROM coupons"));
+        assertEquals(2,count("SELECT COUNT(*) FROM processed_events"));
+    }
+
+    @Test void failingBatchCommitsOnlyValidPrefixAndReplaysTail() {
+        var first = event(1);
+        var last = event(2);
+        var invalid = new ConsumerRecord<>(PaymentService.TOPIC,0,2L,"invalid",
+                first.value().replaceFirst("[0-9a-fA-F]{8}-[0-9a-fA-F-]{27}", UUID.randomUUID().toString()));
+        var failure = assertThrows(BatchListenerFailedException.class,
+                () -> coupons.receiveBatch(List.of(first,invalid,last)));
+        assertEquals(1,failure.getIndex());
+        assertEquals(1,count("SELECT COUNT(*) FROM coupons"));
+        assertEquals(1,count("SELECT COUNT(*) FROM processed_events"));
+        coupons.receiveBatch(List.of(first,last));
+        assertEquals(2,count("SELECT COUNT(*) FROM coupons"));
+        assertEquals(2,count("SELECT COUNT(*) FROM processed_events"));
+    }
+
     @Test void poisonToDlq() throws Exception {
         String dlq = PaymentService.TOPIC+".dlq";
         try (var consumer = new KafkaConsumer<String,String>(KafkaTestUtils.consumerProps(
                 "dlq-test","false",broker),new org.apache.kafka.common.serialization.StringDeserializer(),
                 new org.apache.kafka.common.serialization.StringDeserializer())) {
             broker.consumeFromAnEmbeddedTopic(consumer,dlq);
+            var first = event(1);
+            var last = event(2);
+            kafka.send(PaymentService.TOPIC,first.key(),first.value()).get(10,TimeUnit.SECONDS);
             kafka.send(PaymentService.TOPIC,"invalid","broken").get(10,TimeUnit.SECONDS);
+            kafka.send(PaymentService.TOPIC,last.key(),last.value()).get(10,TimeUnit.SECONDS);
             assertEquals("broken",KafkaTestUtils.getSingleRecord(consumer,dlq,Duration.ofSeconds(20)).value());
+            await().atMost(Duration.ofSeconds(20)).until(() -> count("SELECT COUNT(*) FROM coupons")==2);
+            assertEquals(2,count("SELECT COUNT(*) FROM processed_events"));
         }
     }
 }

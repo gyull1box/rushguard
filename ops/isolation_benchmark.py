@@ -44,6 +44,8 @@ def node(stack, role, pg, root):
         "target/timedeal-0.1.0-SNAPSHOT.jar", "--spring.profiles.active=payment," + role,
         "--server.address=127.0.0.1", "--server.port="+str(number), "--payment.pg="+pg,
         "--deal.strategy=PESSIMISTIC", "--payment.scheduling=false",
+        # Listener disabled: retain the original 8+4 vs 12 request pool comparison.
+        *(["--spring.datasource.hikari.maximum-pool-size=8"] if role == "flash" else []),
         "--spring.kafka.listener.auto-startup=false", "--stock.recovery.enabled=false"))
     for _ in range(360):
         if proc.poll() is not None:

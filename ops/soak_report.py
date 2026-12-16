@@ -17,7 +17,8 @@ def sample_values(row):
             if optional:
                 return None
             raise ValueError(f"Missing or invalid {name} at {row['seconds']}s")
-        return sum(values)
+        # Pool capacities and pending counts add up, latency maxima do not.
+        return max(values) if name.endswith("_seconds_max") else sum(values)
 
     def mib(n):
         return round(n / 1048576, 3)
