@@ -68,7 +68,7 @@ def summarize(report, series):
     last = series[-1]
     gates = dict(
         checkoutAndLedger=bool(report["passed"]),
-        sampling=len(load)>=math.floor(seconds*.09) and max(gaps)<=25
+        sampling=not report.get("scrapeTimeouts") and len(load)>=math.floor(seconds*.09) and max(gaps)<=25
                  and all(s["lagMax"] is not None for s in load),
         noConnectionTimeout=last["timeouts"]==series[0]["timeouts"],
         noFailedEvents=all(s["failed"]==0 for s in series),

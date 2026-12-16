@@ -36,6 +36,30 @@ docker compose -p "$project" stop mysql redis
 - 결제·타임딜 프로필의 앱 JVM 하나와 로컬 SQLite PG 시뮬레이터, Kafka 브로커를 임시 포트에 실행한다. Redis Lua 전략과 고정 입장 정책을 사용한다. 일반 주문 JVM과 장애 주입은 실행하지 않는다. 앱, PG, 브로커를 재사용하지 않으며 부하 시나리오에는 첫 호출 비용이 포함된다.
 - 60~6,600초, 초당 1~200명을 지정할 수 있다. `--vus`는 1~256(기본 32), `--permits`는 초당 입장 허용량 1~200(기본 50)이다. [단계별 처리량 실험](benchmarks/capacity.md)에서는 포화 후의 실패도 집계한다. 한 시간 실험은 새 전용 환경에서 `--seconds 3600 --rate 8`로 실행한다. 측정 시간이 딜의 기본 유효 기간 2시간을 넘지 않게 제한했다. 초당 상한은 설정 가능 범위이며 처리량 보장값이 아니다.
 
+## B·D 30분 교차 재현
+
+[실측 보고서](benchmarks/endurance.md)와 같은 순서로 B D B D B D를 실행한다. 위의 빌드는 한 번만 하고 회차마다 새 전용 MySQL과 Redis를 준비한다. 아래 CASE는 해당 회차에 맞게 지정한다.
+
+```bash
+CASE=B
+python3 ops/soak.py --isolated-db --coupon-case "$CASE" --timings --ledger-mode wal \
+  --seconds 1800 --rate 40 --permits 50 --vus 128
+```
+
+부하 실패도 보존한다. 출력된 경로를 RUN에 지정하고 각 DB를 정지하기 전에 아래 두 명령을 순서대로 실행한다. 첫 명령은 기본 집계를 남긴다. 두 번째는 전체 주문과 발급이 일치할 때만 DB 구간별 지연을 추가한다. 미확정 주문이 남은 경우에는 기본 집계로 비교한다. 부하 중 Prometheus 수집 시간 초과는 해당 표본을 건너뛰고 실패로 기록한다.
+
+```bash
+python3 ops/soak_report.py "$RUN"
+python3 ops/soak_report.py "$RUN" --db-stages
+```
+
+6개 결과 경로를 B1부터 D3까지 셸 변수에 지정한 뒤 집계한다.
+
+```bash
+python3 ops/endurance.py "$B1" "$D1" "$B2" "$D2" "$B3" "$D3" \
+  --csv load/results/endurance.csv > load/results/endurance.json
+```
+
 ## 측정과 통과 조건
 
 | 구분 | 수집·판정 방법 |

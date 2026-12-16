@@ -4,7 +4,7 @@ import sqlite3
 import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
-from soak import reconcile
+from soak import reconcile, sample, ScrapeTimeout
 from soak_report import sample_values, summarize, pg_evidence
 
 
@@ -46,6 +46,13 @@ class SoakReportTest(unittest.TestCase):
         result = summarize(self.report,self.series)
         self.assertFalse(result["gates"]["drained"])
         self.assertFalse(result["gates"]["sampling"])
+
+    @patch("soak.urllib.request.urlopen", side_effect=TimeoutError())
+    def test_scrape_timeout_fails_sampling_even_with_enough_samples(self, request):
+        with self.assertRaises(ScrapeTimeout):
+            sample("http://localhost", None, 1, 20, "load")
+        self.report["scrapeTimeouts"] = [25]
+        self.assertFalse(summarize(self.report, self.series)["gates"]["sampling"])
 
     def test_report_must_pass_even_with_healthy_resources(self):
         self.report["passed"] = False

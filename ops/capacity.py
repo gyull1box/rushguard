@@ -11,13 +11,13 @@ def p95(values):
     return round(sorted(values)[ceil(len(values)*.95)-1]/1000, 3) if values else None
 
 
-def stage(root):
+def stage(root, seconds=90):
     data = json.loads((root/"summary.json").read_text())
     run, obs = data["run"], data["observation"]
     k, r = run["k6"], run["reconciliation"]
     if (run["seconds"], run["ledgerMode"], run["timings"], k["phase"], k["profile"]) != (
-            90, "wal", True, "payment", "soak") or run["vus"] not in (128, 256):
-        raise ValueError("Expected 90s WAL checkout soak with timings and 128 or 256 VUs")
+            seconds, "wal", True, "payment", "soak") or run["vus"] not in (128, 256):
+        raise ValueError(f"Expected {seconds}s WAL checkout soak with timings and 128 or 256 VUs")
     with (root/"series.csv").open() as stream:
         series = list(csv.DictReader(stream))
     load = [x for x in series if x["phase"] == "load" and float(x["seconds"]) < run["seconds"]]

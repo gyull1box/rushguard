@@ -11,6 +11,7 @@ import tempfile
 import time
 from types import SimpleNamespace
 import urllib.request
+import urllib.error
 
 from chaos import start, require
 from reconciliation.check import connect, seed, snapshot, inspect
@@ -21,9 +22,18 @@ def redis(*args):
         os.getenv("REDIS_PORT", "6379"), "--raw", *args], text=True, timeout=4).strip()
 
 
+class ScrapeTimeout(Exception):
+    pass
+
+
 def sample(base, db, deal, elapsed, phase):
-    with urllib.request.urlopen(base+"/actuator/prometheus", timeout=5) as res:
-        lines = res.read().decode().splitlines()
+    try:
+        with urllib.request.urlopen(base+"/actuator/prometheus", timeout=5) as res:
+            lines = res.read().decode().splitlines()
+    except (TimeoutError, urllib.error.URLError) as exc:
+        if not isinstance(getattr(exc, "reason", exc), TimeoutError):
+            raise
+        raise ScrapeTimeout from exc
     metrics = {}
     for line in lines:
         if line.startswith(("jvm_memory_used_bytes", "jvm_gc_live_data_size_bytes",
@@ -84,6 +94,7 @@ def run(args, root):
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
                    REPORT=str(root/"k6.json"), K6_NO_USAGE_REPORT="true")
+        scrape_timeouts = []
         with (root/"samples.jsonl").open("w") as stream:
             def collect(phase):
                 require(broker.poll() is None, "Kafka broker exited early")
@@ -101,7 +112,12 @@ def run(args, root):
                         try:
                             proc.wait(timeout=10)
                         except subprocess.TimeoutExpired:
-                            collect("load")
+                            try:
+                                collect("load")
+                            except ScrapeTimeout:
+                                # Preserve the load schedule and fail the observation separately.
+                                scrape_timeouts.append(round(time.monotonic()-started, 2))
+                                print("scrape timeout", scrape_timeouts[-1], flush=True)
                 finally:
                     if proc.poll() is None:
                         proc.terminate()
@@ -119,10 +135,10 @@ def run(args, root):
         report = dict(seconds=seconds, rate=rate, vus=args.vus, permits=args.permits, stock=stock, k6=k6,
                       couponCase=args.coupon_case, jarSha256=digest,
                       ledgerMode=args.ledger_mode, timings=args.timings,
-                      reconciliation=result, passed=passed)
+                      reconciliation=result, scrapeTimeouts=scrape_timeouts, passed=passed and not scrape_timeouts)
         (root/"report.json").write_text(json.dumps(report,indent=2))
         print(result,flush=True)
-        require(passed, "Soak gates failed, see report.json and k6.log")
+        require(report["passed"], "Soak gates failed, see report.json and k6.log")
 
 
 if __name__ == "__main__":

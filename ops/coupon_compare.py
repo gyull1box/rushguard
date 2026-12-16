@@ -8,11 +8,11 @@ from statistics import median
 from capacity import stage
 
 
-def pool_stats(path):
+def pool_stats(path, seconds=90):
     samples = [json.loads(line) for line in path.read_text().splitlines()]
     pools = {}
     for sample in samples:
-        if sample["phase"] != "load" or sample["seconds"] >= 90:
+        if sample["phase"] != "load" or sample["seconds"] >= seconds:
             continue
         for key, value in sample["metrics"].items():
             m = re.match(r'hikaricp_connections_(max|active|pending|acquire_seconds_max)\{.*?pool="([^"]+)"', key)
