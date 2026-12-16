@@ -75,7 +75,8 @@ def ready(proc, check):
 
 
 def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
-          timings=False, ledger_mode="wal", permits=None, app_jar=None, coupon_case=None):
+          timings=False, ledger_mode="wal", permits=None, app_jar=None, coupon_case=None,
+          payment_backpressure=False):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -112,6 +113,7 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
                       "/timedeal?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&allowPublicKeyRetrieval=true&sslMode=DISABLED",
                       "--spring.kafka.bootstrap-servers="+address.read_text().strip(), "--payment.pg="+pg,
                       *([f"--deal.queue.permits-per-second={permits}"] if permits else []),
+                      f"--deal.queue.payment-backpressure={str(payment_backpressure).lower()}",
                       *coupon_args,
                       *(["--logging.level.io.timedeal.payment.PaymentService=DEBUG"] if timings else []))
         apps.append((url(number), proc))

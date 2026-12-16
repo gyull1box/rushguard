@@ -6,6 +6,8 @@ import org.springframework.scheduling.annotation.*;
 import io.micrometer.core.instrument.MeterRegistry;
 import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.jdbc.core.JdbcTemplate;
+import io.timedeal.queue.PaymentBackpressure;
+import java.util.Optional;
 
 @Configuration(proxyBeanMethods = false)
 @Profile("payment")
@@ -21,7 +23,11 @@ class Workers {
     private final AtomicLong oldestMs;
     private final AtomicLong failed;
 
-    Workers(PaymentService payments, OutboxRelay relay, JdbcTemplate db, MeterRegistry registry) {
+    private final Optional<PaymentBackpressure> pressure;
+
+    Workers(PaymentService payments, OutboxRelay relay, JdbcTemplate db, MeterRegistry registry,
+            Optional<PaymentBackpressure> pressure) {
+        this.pressure = pressure;
         this.payments = payments;
         this.relay = relay;
         this.db = db;
@@ -34,6 +40,7 @@ class Workers {
     @Scheduled(fixedDelay=2000)
     void observe() {
         pending.set(db.queryForObject("SELECT COUNT(*) FROM payments WHERE status IN ('PENDING','UNKNOWN')", Long.class));
+        pressure.ifPresent(controller -> controller.observe(pending.get()));
         db.query("""
                 SELECT COUNT(*), COALESCE(TIMESTAMPDIFF(MICROSECOND, MIN(created_at), UTC_TIMESTAMP(6)) DIV 1000, 0)
                 FROM outbox_events WHERE status IN ('READY','SENDING')

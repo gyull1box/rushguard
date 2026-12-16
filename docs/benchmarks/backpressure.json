@@ -1,0 +1,2008 @@
+{
+  "seconds": 1800,
+  "stock": 72400,
+  "medians": {
+    "checkoutP95": {
+      "fixed": 309,
+      "pressure": 4639,
+      "pairedMedian": 4191,
+      "P-F": [
+        4191,
+        4330,
+        1124
+      ]
+    },
+    "checkoutP99": {
+      "fixed": 817,
+      "pressure": 5199,
+      "pairedMedian": 3693,
+      "P-F": [
+        3693,
+        4382,
+        2750.55
+      ]
+    },
+    "driftP95": {
+      "fixed": -454.05,
+      "pressure": 1227.95,
+      "pairedMedian": 1756.0,
+      "P-F": [
+        863.05,
+        1756.0,
+        3167.45
+      ]
+    },
+    "paidTps": {
+      "fixed": 39.99,
+      "pressure": 38.36,
+      "pairedMedian": -1.66,
+      "P-F": [
+        -2.34,
+        -1.66,
+        -0.18
+      ]
+    },
+    "issuedTps": {
+      "fixed": 39.99,
+      "pressure": 38.36,
+      "pairedMedian": -1.67,
+      "P-F": [
+        -2.35,
+        -1.67,
+        -0.18
+      ]
+    },
+    "deferred": {
+      "fixed": 3994,
+      "pressure": 6403,
+      "pairedMedian": 855,
+      "P-F": [
+        712,
+        2976,
+        855
+      ]
+    },
+    "peakUnissued": {
+      "fixed": 29,
+      "pressure": 25,
+      "pairedMedian": -8,
+      "P-F": [
+        2,
+        -9,
+        -8
+      ]
+    },
+    "flashAcquireMaxMs": {
+      "fixed": 792.864,
+      "pressure": 694.652,
+      "pairedMedian": -156.623,
+      "P-F": [
+        -156.623,
+        -3.414,
+        -162.377
+      ]
+    },
+    "lateDecisionToCouponP95": {
+      "fixed": 303.484,
+      "pressure": 318.896,
+      "pairedMedian": 4.32,
+      "P-F": [
+        2.276,
+        4.32,
+        15.412
+      ]
+    },
+    "lateOrderToCouponP95": {
+      "fixed": 5838.386,
+      "pressure": 6680.137,
+      "pairedMedian": 796.924,
+      "P-F": [
+        -3100.861,
+        796.924,
+        1069.113
+      ]
+    },
+    "admissionP95": {
+      "fixed": 3,
+      "pressure": 4491.2,
+      "pairedMedian": 4488.2,
+      "P-F": [
+        4686.2,
+        4488.2,
+        1177
+      ]
+    },
+    "paymentP95": {
+      "fixed": 143.32,
+      "pressure": 173.06,
+      "pairedMedian": 35.78,
+      "P-F": [
+        211.73,
+        29.74,
+        35.78
+      ]
+    },
+    "peakPending": {
+      "fixed": 188,
+      "pressure": 331,
+      "pairedMedian": 76,
+      "P-F": [
+        -137,
+        291,
+        76
+      ]
+    },
+    "dropped": {
+      "fixed": 0,
+      "pressure": 2822,
+      "pairedMedian": 2822,
+      "P-F": [
+        4388,
+        2822,
+        255
+      ]
+    },
+    "paid": {
+      "fixed": 72000,
+      "pressure": 69179,
+      "pairedMedian": -2822,
+      "P-F": [
+        -4387,
+        -2822,
+        -255
+      ]
+    },
+    "finalPending": {
+      "fixed": 0,
+      "pressure": 0,
+      "pairedMedian": 0,
+      "P-F": [
+        0,
+        0,
+        0
+      ]
+    },
+    "pendingAt30": {
+      "fixed": 0,
+      "pressure": 0,
+      "pairedMedian": 0,
+      "P-F": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "runs": {
+    "F1": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 71904,
+        "registered": 71904,
+        "admitted": 71904,
+        "reserved": 71904,
+        "approved_sync": 62643,
+        "deferred": 9261,
+        "dropped_iterations": 96,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 1511,
+      "orderP99": 590.95,
+      "p95Ms": {
+        "checkout": 600,
+        "admission": 23,
+        "order": 224.09,
+        "payment": 314.85,
+        "early_checkout": 1016.1,
+        "late_checkout": 562.05,
+        "early_admission": 211,
+        "early_order": 417.32,
+        "early_payment": 371.77,
+        "late_admission": 5,
+        "late_order": 167.76,
+        "late_payment": 256.78
+      },
+      "tps": {
+        "orders": 39.94,
+        "paid": 39.86,
+        "issued": 39.87
+      },
+      "spanP95Ms": {
+        "begin": 41.29,
+        "gateway": 90.137,
+        "finish": 41.68,
+        "ledger": 87.966,
+        "commit": 16.137,
+        "outsideCommit": 71.049
+      },
+      "syncSamples": 62643,
+      "ledgerSamples": 71904,
+      "pg": {
+        "chargeRequests": 71904,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 165,
+        "lookupMisses": 9128,
+        "lookupFoundWithOnePost": 165,
+        "timeoutWarnings": 183
+      },
+      "peaks": {
+        "cpuPct": 20.34,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 1079.184,
+        "unresolved": 468,
+        "outbox": 29,
+        "unissued": 25,
+        "breaker": 1,
+        "lagMax": 71.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 71904,
+        "deducted": 71904,
+        "paid": 71904,
+        "approved": 71904,
+        "coupons": 71904,
+        "approvedKrw": 719040000,
+        "orderKrw": 719040000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 3.051,
+        "pgRows": 71904,
+        "ledgerMismatch": 0,
+        "stockMovements": 71904,
+        "redisLeft": 496,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1800.78,
+          "paid": 71660,
+          "issued": 71651,
+          "unissued": 9,
+          "outbox": 17
+        },
+        {
+          "seconds": 1811.0,
+          "paid": 71904,
+          "issued": 71904,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1821.21,
+          "paid": 71904,
+          "issued": 71904,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1831.56,
+          "paid": 71904,
+          "issued": 71904,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797405020208149183",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 1.079184482,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 9.0
+        }
+      },
+      "observation": {
+        "passed": false,
+        "gates": {
+          "checkoutAndLedger": false,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 176,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 12.55,
+        "gcPauseDelta": 709,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 60.023,
+            "lastMedian": 64.036,
+            "peak": 75.048,
+            "final": 44.279
+          },
+          "oldMiB": {
+            "firstMedian": 43.723,
+            "lastMedian": 40.865,
+            "peak": 45.267,
+            "final": 41.0
+          },
+          "liveMiB": {
+            "firstMedian": 43.522,
+            "lastMedian": 38.92,
+            "peak": 45.267,
+            "final": 38.651
+          },
+          "threads": {
+            "firstMedian": 97,
+            "lastMedian": 126,
+            "peak": 130,
+            "final": 126
+          },
+          "files": {
+            "firstMedian": 240,
+            "lastMedian": 254,
+            "peak": 262,
+            "final": 125
+          },
+          "cpuPct": {
+            "firstMedian": 3.57,
+            "lastMedian": 3.04,
+            "peak": 20.34,
+            "final": 0.09
+          },
+          "active": {
+            "firstMedian": 3,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 9,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 322.151,
+            "lastMedian": 794.959,
+            "peak": 1079.184,
+            "final": 794.959
+          },
+          "redisMiB": {
+            "firstMedian": 1.375,
+            "lastMedian": 1.378,
+            "peak": 1.462,
+            "final": 1.345
+          },
+          "redisKeys": {
+            "firstMedian": 92,
+            "lastMedian": 91,
+            "peak": 105,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 4,
+            "lastMedian": 24,
+            "peak": 468,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 9,
+            "lastMedian": 6,
+            "peak": 29,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 223,
+            "lastMedian": 163,
+            "peak": 1107,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 8,
+            "lastMedian": 5,
+            "peak": 25,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 1,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 71.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 14380,
+          "orderToDecision": {
+            "earlyP95": 415.027,
+            "lateP95": 14436.964,
+            "max": 54606.194
+          },
+          "decisionToPublish": {
+            "earlyP95": 343.69,
+            "lateP95": 316.605,
+            "max": 1825.059
+          },
+          "decisionToCoupon": {
+            "earlyP95": 356.047,
+            "lateP95": 320.345,
+            "max": 3998.134
+          },
+          "orderToCoupon": {
+            "earlyP95": 745.065,
+            "lateP95": 14629.924,
+            "max": 54760.912
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 71904,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 165,
+          "lookupMisses": 9128,
+          "lookupFoundWithOnePost": 165,
+          "timeoutWarnings": 183
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": false,
+      "pressure": {
+        "loadSamples": 176,
+        "limitedSamples": 0,
+        "staleSamples": 0,
+        "reductions": 0,
+        "above80": 36,
+        "medianUnresolved": 17.0
+      }
+    },
+    "P1": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 67517,
+        "registered": 67517,
+        "admitted": 67517,
+        "reserved": 67517,
+        "approved_sync": 57544,
+        "deferred": 9973,
+        "dropped_iterations": 4484,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 5204,
+      "orderP99": 1164.5,
+      "p95Ms": {
+        "checkout": 4791,
+        "admission": 4709.2,
+        "order": 469.98,
+        "payment": 526.58,
+        "early_checkout": 4669,
+        "late_checkout": 5078,
+        "early_admission": 4535.6,
+        "early_order": 626.79,
+        "early_payment": 543.43,
+        "late_admission": 4977.65,
+        "late_order": 131.6,
+        "late_payment": 209.47
+      },
+      "tps": {
+        "orders": 37.5,
+        "paid": 37.52,
+        "issued": 37.52
+      },
+      "spanP95Ms": {
+        "begin": 58.721,
+        "gateway": 85.634,
+        "finish": 59.335,
+        "ledger": 83.043,
+        "commit": 16.952,
+        "outsideCommit": 66.539
+      },
+      "syncSamples": 57544,
+      "ledgerSamples": 67517,
+      "pg": {
+        "chargeRequests": 67517,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 227,
+        "lookupMisses": 9780,
+        "lookupFoundWithOnePost": 227,
+        "timeoutWarnings": 240
+      },
+      "peaks": {
+        "cpuPct": 19.57,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 922.561,
+        "unresolved": 331,
+        "outbox": 24,
+        "unissued": 27,
+        "breaker": 1,
+        "lagMax": 103.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 67517,
+        "deducted": 67517,
+        "paid": 67517,
+        "approved": 67517,
+        "coupons": 67517,
+        "approvedKrw": 675170000,
+        "orderKrw": 675170000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 1.967,
+        "pgRows": 67517,
+        "ledgerMismatch": 0,
+        "stockMovements": 67517,
+        "redisLeft": 4883,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1801.37,
+          "paid": 67498,
+          "issued": 67498,
+          "unissued": 0,
+          "outbox": 18
+        },
+        {
+          "seconds": 1811.55,
+          "paid": 67517,
+          "issued": 67517,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1821.72,
+          "paid": 67517,
+          "issued": 67517,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1831.93,
+          "paid": 67517,
+          "issued": 67517,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797406912753151964",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 0.922561256,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 9.0
+        }
+      },
+      "observation": {
+        "passed": false,
+        "gates": {
+          "checkoutAndLedger": false,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 176,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 11.49,
+        "gcPauseDelta": 852,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 58.404,
+            "lastMedian": 61.133,
+            "peak": 76.112,
+            "final": 52.038
+          },
+          "oldMiB": {
+            "firstMedian": 44.922,
+            "lastMedian": 38.834,
+            "peak": 46.328,
+            "final": 38.908
+          },
+          "liveMiB": {
+            "firstMedian": 44.614,
+            "lastMedian": 38.63,
+            "peak": 45.424,
+            "final": 38.63
+          },
+          "threads": {
+            "firstMedian": 113,
+            "lastMedian": 127,
+            "peak": 128,
+            "final": 125
+          },
+          "files": {
+            "firstMedian": 248,
+            "lastMedian": 264,
+            "peak": 276,
+            "final": 129
+          },
+          "cpuPct": {
+            "firstMedian": 4.66,
+            "lastMedian": 5.13,
+            "peak": 19.57,
+            "final": 0.09
+          },
+          "active": {
+            "firstMedian": 2,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 9,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 886.044,
+            "lastMedian": 312.015,
+            "peak": 922.561,
+            "final": 274.711
+          },
+          "redisMiB": {
+            "firstMedian": 1.386,
+            "lastMedian": 1.491,
+            "peak": 1.677,
+            "final": 1.329
+          },
+          "redisKeys": {
+            "firstMedian": 93,
+            "lastMedian": 202,
+            "peak": 225,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 3,
+            "lastMedian": 50,
+            "peak": 331,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 8,
+            "lastMedian": 6,
+            "peak": 24,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 202,
+            "lastMedian": 174,
+            "peak": 582,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 9,
+            "lastMedian": 6,
+            "peak": 27,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 1,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 103.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 13503,
+          "orderToDecision": {
+            "earlyP95": 5773.737,
+            "lateP95": 11366.847,
+            "max": 42748.466
+          },
+          "decisionToPublish": {
+            "earlyP95": 400.565,
+            "lateP95": 319.085,
+            "max": 1712.019
+          },
+          "decisionToCoupon": {
+            "earlyP95": 422.86,
+            "lateP95": 322.621,
+            "max": 4106.112
+          },
+          "orderToCoupon": {
+            "earlyP95": 5995.259,
+            "lateP95": 11529.063,
+            "max": 42823.373
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 67517,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 227,
+          "lookupMisses": 9780,
+          "lookupFoundWithOnePost": 227,
+          "timeoutWarnings": 240
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": true,
+      "pressure": {
+        "loadSamples": 176,
+        "limitedSamples": 79,
+        "staleSamples": 0,
+        "reductions": 35,
+        "above80": 41,
+        "medianUnresolved": 18.0
+      }
+    },
+    "F2": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": true,
+      "gates": {
+        "checkoutAndLedger": true,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 72001,
+        "registered": 72001,
+        "admitted": 72001,
+        "reserved": 72001,
+        "approved_sync": 68574,
+        "deferred": 3427,
+        "dropped_iterations": 0,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 817,
+      "orderP99": 357.32,
+      "p95Ms": {
+        "checkout": 309,
+        "admission": 3,
+        "order": 57.92,
+        "payment": 143.32,
+        "early_checkout": 695.05,
+        "late_checkout": 167,
+        "early_admission": 102.1,
+        "early_order": 318.82,
+        "early_payment": 296.87,
+        "late_admission": 2,
+        "late_order": 41.05,
+        "late_payment": 101.35
+      },
+      "tps": {
+        "orders": 40.02,
+        "paid": 40.02,
+        "issued": 40.03
+      },
+      "spanP95Ms": {
+        "begin": 26.639,
+        "gateway": 49.008,
+        "finish": 27.369,
+        "ledger": 49.187,
+        "commit": 13.323,
+        "outsideCommit": 36.712
+      },
+      "syncSamples": 68574,
+      "ledgerSamples": 72001,
+      "pg": {
+        "chargeRequests": 72001,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 11,
+        "lookupMisses": 3416,
+        "lookupFoundWithOnePost": 11,
+        "timeoutWarnings": 11
+      },
+      "peaks": {
+        "cpuPct": 21.28,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 698.066,
+        "unresolved": 188,
+        "outbox": 23,
+        "unissued": 29,
+        "breaker": 0,
+        "lagMax": 85.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 72001,
+        "deducted": 72001,
+        "paid": 72001,
+        "approved": 72001,
+        "coupons": 72001,
+        "approvedKrw": 720010000,
+        "orderKrw": 720010000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 2.185,
+        "pgRows": 72001,
+        "ledgerMismatch": 0,
+        "stockMovements": 72001,
+        "redisLeft": 399,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1800.68,
+          "paid": 71979,
+          "issued": 71979,
+          "unissued": 0,
+          "outbox": 10
+        },
+        {
+          "seconds": 1810.88,
+          "paid": 72001,
+          "issued": 72001,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1821.26,
+          "paid": 72001,
+          "issued": 72001,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1831.45,
+          "paid": 72001,
+          "issued": 72001,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797408812185203715",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 0.698066078,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 9.0
+        }
+      },
+      "observation": {
+        "passed": true,
+        "gates": {
+          "checkoutAndLedger": true,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 177,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 10.46,
+        "gcPauseDelta": 710,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 58.241,
+            "lastMedian": 56.552,
+            "peak": 73.422,
+            "final": 66.544
+          },
+          "oldMiB": {
+            "firstMedian": 43.935,
+            "lastMedian": 40.309,
+            "peak": 44.884,
+            "final": 40.481
+          },
+          "liveMiB": {
+            "firstMedian": 43.326,
+            "lastMedian": 38.26,
+            "peak": 44.884,
+            "final": 38.785
+          },
+          "threads": {
+            "firstMedian": 106,
+            "lastMedian": 125,
+            "peak": 127,
+            "final": 126
+          },
+          "files": {
+            "firstMedian": 244,
+            "lastMedian": 253,
+            "peak": 266,
+            "final": 124
+          },
+          "cpuPct": {
+            "firstMedian": 3.58,
+            "lastMedian": 2.43,
+            "peak": 21.28,
+            "final": 0.11
+          },
+          "active": {
+            "firstMedian": 2,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 9,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 339.279,
+            "lastMedian": 212.725,
+            "peak": 698.066,
+            "final": 235.916
+          },
+          "redisMiB": {
+            "firstMedian": 1.375,
+            "lastMedian": 1.374,
+            "peak": 1.484,
+            "final": 1.342
+          },
+          "redisKeys": {
+            "firstMedian": 91,
+            "lastMedian": 90,
+            "peak": 100,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 3,
+            "lastMedian": 18,
+            "peak": 188,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 10,
+            "lastMedian": 7,
+            "peak": 23,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 231,
+            "lastMedian": 157,
+            "peak": 566,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 7,
+            "lastMedian": 9,
+            "peak": 29,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 85.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 14400,
+          "orderToDecision": {
+            "earlyP95": 363.731,
+            "lateP95": 5663.808,
+            "max": 13588.174
+          },
+          "decisionToPublish": {
+            "earlyP95": 327.138,
+            "lateP95": 298.242,
+            "max": 1772.679
+          },
+          "decisionToCoupon": {
+            "earlyP95": 336.29,
+            "lateP95": 300.733,
+            "max": 4654.856
+          },
+          "orderToCoupon": {
+            "earlyP95": 671.752,
+            "lateP95": 5838.386,
+            "max": 13675.473
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 72001,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 11,
+          "lookupMisses": 3416,
+          "lookupFoundWithOnePost": 11,
+          "timeoutWarnings": 11
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": false,
+      "pressure": {
+        "loadSamples": 177,
+        "limitedSamples": 0,
+        "staleSamples": 0,
+        "reductions": 0,
+        "above80": 1,
+        "medianUnresolved": 12
+      }
+    },
+    "P2": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 69179,
+        "registered": 69179,
+        "admitted": 69179,
+        "reserved": 69179,
+        "approved_sync": 62776,
+        "deferred": 6403,
+        "dropped_iterations": 2822,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 5199,
+      "orderP99": 338.12,
+      "p95Ms": {
+        "checkout": 4639,
+        "admission": 4491.2,
+        "order": 97.45,
+        "payment": 173.06,
+        "early_checkout": 217.05,
+        "late_checkout": 1445,
+        "early_admission": 4,
+        "early_order": 51.94,
+        "early_payment": 113.72,
+        "late_admission": 1210.95,
+        "late_order": 90.64,
+        "late_payment": 163.61
+      },
+      "tps": {
+        "orders": 38.37,
+        "paid": 38.36,
+        "issued": 38.36
+      },
+      "spanP95Ms": {
+        "begin": 28.374,
+        "gateway": 72.32,
+        "finish": 28.595,
+        "ledger": 75.129,
+        "commit": 14.633,
+        "outsideCommit": 58.218
+      },
+      "syncSamples": 62776,
+      "ledgerSamples": 69179,
+      "pg": {
+        "chargeRequests": 69179,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 133,
+        "lookupMisses": 6304,
+        "lookupFoundWithOnePost": 133,
+        "timeoutWarnings": 155
+      },
+      "peaks": {
+        "cpuPct": 21.03,
+        "waiting": 8,
+        "active": 8,
+        "acquireMaxMs": 694.652,
+        "unresolved": 479,
+        "outbox": 21,
+        "unissued": 20,
+        "breaker": 1,
+        "lagMax": 112.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 69179,
+        "deducted": 69179,
+        "paid": 69179,
+        "approved": 69179,
+        "coupons": 69179,
+        "approvedKrw": 691790000,
+        "orderKrw": 691790000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 1.799,
+        "pgRows": 69179,
+        "ledgerMismatch": 0,
+        "stockMovements": 69179,
+        "redisLeft": 3221,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1804.23,
+          "paid": 69165,
+          "issued": 69165,
+          "unissued": 0,
+          "outbox": 6
+        },
+        {
+          "seconds": 1814.44,
+          "paid": 69179,
+          "issued": 69179,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1824.59,
+          "paid": 69179,
+          "issued": 69179,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1834.75,
+          "paid": 69179,
+          "issued": 69179,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797410698222689590",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 0.694652109,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 8.0
+        }
+      },
+      "observation": {
+        "passed": false,
+        "gates": {
+          "checkoutAndLedger": false,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 177,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 10.72,
+        "gcPauseDelta": 734,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 61.832,
+            "lastMedian": 59.467,
+            "peak": 75.526,
+            "final": 76.566
+          },
+          "oldMiB": {
+            "firstMedian": 45.298,
+            "lastMedian": 40.129,
+            "peak": 46.133,
+            "final": 39.935
+          },
+          "liveMiB": {
+            "firstMedian": 45.024,
+            "lastMedian": 38.522,
+            "peak": 45.651,
+            "final": 39.932
+          },
+          "threads": {
+            "firstMedian": 119,
+            "lastMedian": 125,
+            "peak": 128,
+            "final": 126
+          },
+          "files": {
+            "firstMedian": 246,
+            "lastMedian": 255,
+            "peak": 274,
+            "final": 129
+          },
+          "cpuPct": {
+            "firstMedian": 3.51,
+            "lastMedian": 2.29,
+            "peak": 21.03,
+            "final": 0.08
+          },
+          "active": {
+            "firstMedian": 2,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 8,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 393.778,
+            "lastMedian": 483.463,
+            "peak": 694.652,
+            "final": 242.842
+          },
+          "redisMiB": {
+            "firstMedian": 1.375,
+            "lastMedian": 1.383,
+            "peak": 1.631,
+            "final": 1.328
+          },
+          "redisKeys": {
+            "firstMedian": 92,
+            "lastMedian": 91,
+            "peak": 219,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 2,
+            "lastMedian": 15,
+            "peak": 479,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 7,
+            "lastMedian": 7,
+            "peak": 21,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 162,
+            "lastMedian": 174,
+            "peak": 526,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 8,
+            "lastMedian": 7,
+            "peak": 20,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 1,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 112.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 13835,
+          "orderToDecision": {
+            "earlyP95": 147.317,
+            "lateP95": 6427.006,
+            "max": 89912.148
+          },
+          "decisionToPublish": {
+            "earlyP95": 309.011,
+            "lateP95": 302.804,
+            "max": 1386.542
+          },
+          "decisionToCoupon": {
+            "earlyP95": 314.095,
+            "lateP95": 305.053,
+            "max": 3769.923
+          },
+          "orderToCoupon": {
+            "earlyP95": 406.124,
+            "lateP95": 6635.31,
+            "max": 90056.697
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 69179,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 133,
+          "lookupMisses": 6304,
+          "lookupFoundWithOnePost": 133,
+          "timeoutWarnings": 155
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": true,
+      "pressure": {
+        "loadSamples": 177,
+        "limitedSamples": 37,
+        "staleSamples": 0,
+        "reductions": 13,
+        "above80": 24,
+        "medianUnresolved": 13
+      }
+    },
+    "F3": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": true,
+      "gates": {
+        "checkoutAndLedger": true,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 72000,
+        "registered": 72000,
+        "admitted": 72000,
+        "reserved": 72000,
+        "approved_sync": 68006,
+        "deferred": 3994,
+        "dropped_iterations": 0,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 754.01,
+      "orderP99": 299.27,
+      "p95Ms": {
+        "checkout": 223,
+        "admission": 3,
+        "order": 36.18,
+        "payment": 121.77,
+        "early_checkout": 225.05,
+        "late_checkout": 204,
+        "early_admission": 4,
+        "early_order": 72.67,
+        "early_payment": 130.09,
+        "late_admission": 3,
+        "late_order": 31.05,
+        "late_payment": 106.99
+      },
+      "tps": {
+        "orders": 40.0,
+        "paid": 39.99,
+        "issued": 39.99
+      },
+      "spanP95Ms": {
+        "begin": 23.268,
+        "gateway": 52.336,
+        "finish": 23.888,
+        "ledger": 53.027,
+        "commit": 13.122,
+        "outsideCommit": 40.838
+      },
+      "syncSamples": 68006,
+      "ledgerSamples": 72000,
+      "pg": {
+        "chargeRequests": 72000,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 26,
+        "lookupMisses": 3969,
+        "lookupFoundWithOnePost": 26,
+        "timeoutWarnings": 26
+      },
+      "peaks": {
+        "cpuPct": 18.34,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 792.864,
+        "unresolved": 163,
+        "outbox": 17,
+        "unissued": 33,
+        "breaker": 1,
+        "lagMax": 85.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 72000,
+        "deducted": 72000,
+        "paid": 72000,
+        "approved": 72000,
+        "coupons": 72000,
+        "approvedKrw": 720000000,
+        "orderKrw": 720000000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 2.012,
+        "pgRows": 72000,
+        "ledgerMismatch": 0,
+        "stockMovements": 72000,
+        "redisLeft": 400,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1800.68,
+          "paid": 71982,
+          "issued": 71982,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1810.87,
+          "paid": 72000,
+          "issued": 72000,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1821.06,
+          "paid": 72000,
+          "issued": 72000,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1831.27,
+          "paid": 72000,
+          "issued": 72000,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797412586467696673",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 0.792863816,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 9.0
+        }
+      },
+      "observation": {
+        "passed": true,
+        "gates": {
+          "checkoutAndLedger": true,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 177,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 10.42,
+        "gcPauseDelta": 700,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 58.286,
+            "lastMedian": 54.802,
+            "peak": 74.745,
+            "final": 59.283
+          },
+          "oldMiB": {
+            "firstMedian": 44.154,
+            "lastMedian": 39.77,
+            "peak": 44.844,
+            "final": 40.139
+          },
+          "liveMiB": {
+            "firstMedian": 44.099,
+            "lastMedian": 37.529,
+            "peak": 44.505,
+            "final": 40.118
+          },
+          "threads": {
+            "firstMedian": 95,
+            "lastMedian": 126,
+            "peak": 128,
+            "final": 125
+          },
+          "files": {
+            "firstMedian": 239,
+            "lastMedian": 249,
+            "peak": 258,
+            "final": 121
+          },
+          "cpuPct": {
+            "firstMedian": 3.38,
+            "lastMedian": 2.58,
+            "peak": 18.34,
+            "final": 0.08
+          },
+          "active": {
+            "firstMedian": 2,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 9,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 372.019,
+            "lastMedian": 413.122,
+            "peak": 792.864,
+            "final": 413.122
+          },
+          "redisMiB": {
+            "firstMedian": 1.375,
+            "lastMedian": 1.375,
+            "peak": 1.422,
+            "final": 1.323
+          },
+          "redisKeys": {
+            "firstMedian": 91,
+            "lastMedian": 92,
+            "peak": 106,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 2,
+            "lastMedian": 18,
+            "peak": 163,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 9,
+            "lastMedian": 7,
+            "peak": 17,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 198,
+            "lastMedian": 152,
+            "peak": 639,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 6,
+            "lastMedian": 7,
+            "peak": 33,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 1,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 85.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 14400,
+          "orderToDecision": {
+            "earlyP95": 165.689,
+            "lateP95": 5441.449,
+            "max": 21017.691
+          },
+          "decisionToPublish": {
+            "earlyP95": 313.108,
+            "lateP95": 301.03,
+            "max": 1283.671
+          },
+          "decisionToCoupon": {
+            "earlyP95": 318.769,
+            "lateP95": 303.484,
+            "max": 3182.637
+          },
+          "orderToCoupon": {
+            "earlyP95": 435.636,
+            "lateP95": 5611.024,
+            "max": 21297.844
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 72000,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 26,
+          "lookupMisses": 3969,
+          "lookupFoundWithOnePost": 26,
+          "timeoutWarnings": 26
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": false,
+      "pressure": {
+        "loadSamples": 177,
+        "limitedSamples": 0,
+        "staleSamples": 0,
+        "reductions": 0,
+        "above80": 3,
+        "medianUnresolved": 11
+      }
+    },
+    "P3": {
+      "vus": 128,
+      "rate": 40,
+      "permits": 50,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": true
+      },
+      "counts": {
+        "iterations": 71745,
+        "registered": 71745,
+        "admitted": 71745,
+        "reserved": 71745,
+        "approved_sync": 66896,
+        "deferred": 4849,
+        "dropped_iterations": 255,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 3504.56,
+      "orderP99": 401.76,
+      "p95Ms": {
+        "checkout": 1347,
+        "admission": 1180,
+        "order": 84.53,
+        "payment": 157.55,
+        "early_checkout": 420,
+        "late_checkout": 3566.4,
+        "early_admission": 12,
+        "early_order": 201.3,
+        "early_payment": 212.71,
+        "late_admission": 3450.8,
+        "late_order": 114.18,
+        "late_payment": 147.12
+      },
+      "tps": {
+        "orders": 39.81,
+        "paid": 39.81,
+        "issued": 39.81
+      },
+      "spanP95Ms": {
+        "begin": 27.233,
+        "gateway": 51.896,
+        "finish": 27.976,
+        "ledger": 53.413,
+        "commit": 13.381,
+        "outsideCommit": 41.453
+      },
+      "syncSamples": 66896,
+      "ledgerSamples": 71745,
+      "pg": {
+        "chargeRequests": 71745,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 44,
+        "lookupMisses": 4808,
+        "lookupFoundWithOnePost": 44,
+        "timeoutWarnings": 47
+      },
+      "peaks": {
+        "cpuPct": 19.68,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 630.487,
+        "unresolved": 239,
+        "outbox": 24,
+        "unissued": 25,
+        "breaker": 1,
+        "lagMax": 77.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 71745,
+        "deducted": 71745,
+        "paid": 71745,
+        "approved": 71745,
+        "coupons": 71745,
+        "approvedKrw": 717450000,
+        "orderKrw": 717450000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 2.186,
+        "pgRows": 71745,
+        "ledgerMismatch": 0,
+        "stockMovements": 71745,
+        "redisLeft": 655,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "cooldown": [
+        {
+          "seconds": 1803.99,
+          "paid": 71719,
+          "issued": 71719,
+          "unissued": 0,
+          "outbox": 7
+        },
+        {
+          "seconds": 1814.2,
+          "paid": 71745,
+          "issued": 71745,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1824.38,
+          "paid": 71745,
+          "issued": 71745,
+          "unissued": 0,
+          "outbox": 0
+        },
+        {
+          "seconds": 1834.53,
+          "paid": 71745,
+          "issued": 71745,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ],
+      "case": "B",
+      "jar": "8395fa86719f776a6aee517d8ef57c1eed9137f55ad0f7e90aeaed2826d3f10e",
+      "source": "soak-1797414472679565079",
+      "mode": "batch",
+      "pool": "flash",
+      "pools": {
+        "flash": {
+          "acquire_seconds_max": 0.630486601,
+          "active": 8.0,
+          "max": 8.0,
+          "pending": 9.0
+        }
+      },
+      "observation": {
+        "passed": false,
+        "gates": {
+          "checkoutAndLedger": false,
+          "sampling": true,
+          "noConnectionTimeout": true,
+          "noFailedEvents": true,
+          "drained": true
+        },
+        "loadSamples": 177,
+        "medianWindowSamples": 35,
+        "maxGapSeconds": 10.82,
+        "gcPauseDelta": 735,
+        "timeoutDelta": 0,
+        "metrics": {
+          "heapMiB": {
+            "firstMedian": 59.092,
+            "lastMedian": 53.904,
+            "peak": 74.042,
+            "final": 48.169
+          },
+          "oldMiB": {
+            "firstMedian": 43.928,
+            "lastMedian": 40.551,
+            "peak": 45.525,
+            "final": 40.056
+          },
+          "liveMiB": {
+            "firstMedian": 43.81,
+            "lastMedian": 38.627,
+            "peak": 44.51,
+            "final": 40.056
+          },
+          "threads": {
+            "firstMedian": 102,
+            "lastMedian": 126,
+            "peak": 128,
+            "final": 126
+          },
+          "files": {
+            "firstMedian": 243,
+            "lastMedian": 255,
+            "peak": 267,
+            "final": 126
+          },
+          "cpuPct": {
+            "firstMedian": 3.02,
+            "lastMedian": 2.58,
+            "peak": 19.68,
+            "final": 0.08
+          },
+          "active": {
+            "firstMedian": 3,
+            "lastMedian": 2,
+            "peak": 8,
+            "final": 0
+          },
+          "waiting": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 9,
+            "final": 0
+          },
+          "acquireMaxMs": {
+            "firstMedian": 410.279,
+            "lastMedian": 234.447,
+            "peak": 630.487,
+            "final": 234.447
+          },
+          "redisMiB": {
+            "firstMedian": 1.376,
+            "lastMedian": 1.379,
+            "peak": 1.522,
+            "final": 1.362
+          },
+          "redisKeys": {
+            "firstMedian": 91,
+            "lastMedian": 93,
+            "peak": 223,
+            "final": 2
+          },
+          "unresolved": {
+            "firstMedian": 2,
+            "lastMedian": 21,
+            "peak": 239,
+            "final": 0
+          },
+          "outbox": {
+            "firstMedian": 7,
+            "lastMedian": 7,
+            "peak": 24,
+            "final": 0
+          },
+          "outboxAgeMs": {
+            "firstMedian": 185,
+            "lastMedian": 163,
+            "peak": 852,
+            "final": 0
+          },
+          "unissued": {
+            "firstMedian": 6,
+            "lastMedian": 9,
+            "peak": 25,
+            "final": 0
+          },
+          "failed": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 0,
+            "final": 0
+          },
+          "breaker": {
+            "firstMedian": 0,
+            "lastMedian": 0,
+            "peak": 1,
+            "final": 0
+          },
+          "lagMax": {
+            "firstMedian": 0.0,
+            "lastMedian": 0.0,
+            "peak": 77.0,
+            "final": 0.0
+          }
+        },
+        "dbIntervalsMs": {
+          "ordersPerWindow": 14349,
+          "orderToDecision": {
+            "earlyP95": 260.866,
+            "lateP95": 6501.943,
+            "max": 19261.983
+          },
+          "decisionToPublish": {
+            "earlyP95": 324.29,
+            "lateP95": 315.793,
+            "max": 1243.59
+          },
+          "decisionToCoupon": {
+            "earlyP95": 331.036,
+            "lateP95": 318.896,
+            "max": 3804.877
+          },
+          "orderToCoupon": {
+            "earlyP95": 549.216,
+            "lateP95": 6680.137,
+            "max": 19459.776
+          }
+        },
+        "pgHttp": {
+          "chargeRequests": 71745,
+          "repeatedPostKeys": 0,
+          "lookupFoundKeys": 44,
+          "lookupMisses": 4808,
+          "lookupFoundWithOnePost": 44,
+          "timeoutWarnings": 47
+        }
+      },
+      "scrapeTimeouts": [],
+      "enabled": true,
+      "pressure": {
+        "loadSamples": 177,
+        "limitedSamples": 16,
+        "staleSamples": 0,
+        "reductions": 8,
+        "above80": 8,
+        "medianUnresolved": 12
+      }
+    }
+  }
+}

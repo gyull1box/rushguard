@@ -39,7 +39,8 @@ def sample(base, db, deal, elapsed, phase):
         if line.startswith(("jvm_memory_used_bytes", "jvm_gc_live_data_size_bytes",
                 "jvm_gc_pause_seconds_count", "jvm_threads_live_threads", "process_files_open_files",
                 "hikaricp_connections", "kafka_consumer_fetch_manager_records_lag_max",
-                "outbox_", "payment_unresolved", "pg_breaker_open", "process_cpu_usage")):
+                "outbox_", "payment_unresolved", "pg_breaker_open", "process_cpu_usage",
+                "admission_payment_", "admission_rate")):
             name, value = line.rsplit(" ", 1)
             metrics[name] = value
     info = dict(line.split(":",1) for line in redis("INFO","memory").splitlines() if ":" in line)
@@ -89,7 +90,8 @@ def run(args, root):
             SimpleNamespace(port=int(os.getenv("MYSQL_PORT","3306"))),
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
             lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode,
-            permits=args.permits, app_jar=args.app_jar, coupon_case=args.coupon_case)
+            permits=args.permits, app_jar=args.app_jar, coupon_case=args.coupon_case,
+            payment_backpressure=args.payment_backpressure)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
@@ -133,7 +135,7 @@ def run(args, root):
                   and k6["reserved"]["count"] == expected and not k6["technical_errors"]["rate"]
                   and not k6["dropped_iterations"]["count"])
         report = dict(seconds=seconds, rate=rate, vus=args.vus, permits=args.permits, stock=stock, k6=k6,
-                      couponCase=args.coupon_case, jarSha256=digest,
+                      couponCase=args.coupon_case, jarSha256=digest, paymentBackpressure=args.payment_backpressure,
                       ledgerMode=args.ledger_mode, timings=args.timings,
                       reconciliation=result, scrapeTimeouts=scrape_timeouts, passed=passed and not scrape_timeouts)
         (root/"report.json").write_text(json.dumps(report,indent=2))
@@ -150,6 +152,7 @@ if __name__ == "__main__":
     parser.add_argument("--rate", type=int, default=8)
     parser.add_argument("--coupon-case", choices=list("ABCD"), help="A/B shared, C/D isolated, B/D batched")
     parser.add_argument("--app-jar", help="Local Spring Boot JAR for controlled comparisons")
+    parser.add_argument("--payment-backpressure", action="store_true")
     parser.add_argument("--vus", type=int, default=32)
     parser.add_argument("--permits", type=int, default=50)
     args = parser.parse_args()

@@ -26,7 +26,8 @@ if deadline <= now and not redis.call('ZSCORE', KEYS[1], buyer) then
 end
 local rate = tonumber(ARGV[4])
 local capacity = tonumber(ARGV[3])
-if ARGV[8] == '1' then
+-- Mode 2 shares the payment rate ceiling without changing the active ticket cap.
+if ARGV[8] == '1' or ARGV[8] == '2' then
     -- A healthy node cannot immediately override another node's lower limit.
     local previous = redis.call('HMGET', KEYS[5], 'ceiling', 'untilMs')
     if tonumber(previous[2] or 0) > now and tonumber(previous[1]) < rate then
@@ -36,7 +37,7 @@ if ARGV[8] == '1' then
         redis.call('EXPIRE', KEYS[5], 2)
     end
     -- Do not revoke existing tickets when the limit falls.
-    capacity = math.min(capacity, rate)
+    if ARGV[8] == '1' then capacity = math.min(capacity, rate) end
 end
 if redis.call('ZCARD', KEYS[3]) < capacity
     and redis.call('ZCARD', KEYS[1]) > 0 and permit(KEYS[5], rate, tonumber(ARGV[7])) then

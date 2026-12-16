@@ -146,6 +146,24 @@ class ReservationTest {
         assertTrue(poll.apply("2","50").startsWith("PASS:"));
     }
 
+    @Test void paymentCeilingPreservesTicketsAndDoesNotCapActiveCount() throws Exception {
+        var script = new Lua(redis, "queue.lua");
+        String p = Lua.prefix(deal);
+        var budget = redis.getMap(p+"budget", StringCodec.INSTANCE);
+        java.util.function.BiFunction<String,String,String> poll = (buyer,limit) ->
+                script.run(List.of(p+"waiting",p+"sequence",p+"active",p+"tokens",
+                        p+"budget",p+"rate:"+buyer), buyer,UUID.randomUUID().toString(),
+                        "100",limit,"30000","10","50","2");
+        String first = poll.apply("1","1");
+        assertTrue(first.startsWith("PASS:"));
+        // Simulate a refilled token while a low ceiling from another node is still valid.
+        budget.put("untilMs", "9999999999999");
+        budget.put("credit", "1000");
+        assertTrue(poll.apply("2","50").startsWith("PASS:"));
+        assertEquals("1", budget.get("ceiling"));
+        assertEquals(first, poll.apply("1","1"));
+    }
+
     @Test void soldOutFreesAdmissionSlot() throws Exception {
         db.update("UPDATE inventory SET available_qty=0 WHERE deal_id=?", deal);
         var queue = new WaitingQueue(redis, 1, 10, 30000, 10);

@@ -38,6 +38,8 @@ docker compose -p "$project" stop mysql redis
 
 ## B·D 30분 교차 재현
 
+B에서 입장 제어만 바꾸는 후속 실험은 [백프레셔 비교와 재현 절차](benchmarks/backpressure.md)를 따른다. `--payment-backpressure`를 지정한 회차에만 해당 제어가 켜진다.
+
 [실측 보고서](benchmarks/endurance.md)와 같은 순서로 B D B D B D를 실행한다. 위의 빌드는 한 번만 하고 회차마다 새 전용 MySQL과 Redis를 준비한다. 아래 CASE는 해당 회차에 맞게 지정한다.
 
 ```bash
