@@ -56,7 +56,7 @@ def reconcile(db, deal, expected, output, stock):
     with db.cursor() as c:
         c.execute("SELECT COUNT(*) AS n FROM stock_movements WHERE deal_id=%s AND delta=-1", (deal,))
         movements = c.fetchone()["n"]
-    report.update(pgRows=len(charges), ledgerMismatch=len(charges ^ approvals),
+    report.update(reconcileSeconds=round(time.monotonic()-start_time, 3), pgRows=len(charges), ledgerMismatch=len(charges ^ approvals),
                   stockMovements=movements, redisLeft=int(redis("HGET",key,"left")),
                   redisPending=int(redis("ZCARD",key+":pending")))
     report["passed"] = (report["db_ok"] and len(rows)==len(charges)==movements==expected
@@ -76,7 +76,7 @@ def run(args, root):
             SimpleNamespace(port=int(os.getenv("MYSQL_PORT","3306"))),
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
             lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode,
-            permits=args.permits)
+            permits=args.permits, app_jar=args.app_jar)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
@@ -128,6 +128,7 @@ if __name__ == "__main__":
     parser.add_argument("--timings", action="store_true", help="Trace transaction and PG durations for local analysis")
     parser.add_argument("--seconds", type=int, default=900)
     parser.add_argument("--rate", type=int, default=8)
+    parser.add_argument("--app-jar", help="Local Spring Boot JAR for controlled comparisons")
     parser.add_argument("--vus", type=int, default=32)
     parser.add_argument("--permits", type=int, default=50)
     args = parser.parse_args()

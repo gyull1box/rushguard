@@ -1,0 +1,1290 @@
+{
+  "medians": {
+    "before": {
+      "pendingAtStop": 2096,
+      "pendingAt30": 1802,
+      "pendingFinal": 1215,
+      "approvalsIn30": 300,
+      "unissuedAt30": 4,
+      "deferred": 2404,
+      "dropped": 3077,
+      "orders": 5924,
+      "checkoutP95": 4872.7,
+      "paidTps": 41.29
+    },
+    "after": {
+      "pendingAtStop": 1873,
+      "pendingAt30": 877,
+      "pendingFinal": 0,
+      "approvalsIn30": 1113,
+      "unissuedAt30": 489,
+      "deferred": 2252,
+      "dropped": 2478,
+      "orders": 6522,
+      "checkoutP95": 4294.95,
+      "paidTps": 43.07
+    }
+  },
+  "runs": [
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 5924,
+        "registered": 5924,
+        "admitted": 5924,
+        "reserved": 5924,
+        "approved_sync": 3367,
+        "deferred": 2557,
+        "dropped_iterations": 3077,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 5255,
+      "orderP99": 1987.19,
+      "p95Ms": {
+        "checkout": 4872.7,
+        "admission": 2786,
+        "order": 1387.2,
+        "payment": 1302.44,
+        "early_checkout": 5230.3,
+        "late_checkout": 5138.6
+      },
+      "tps": {
+        "orders": 66.89,
+        "paid": 40.56,
+        "issued": 23.28
+      },
+      "spanP95Ms": {
+        "begin": 78.285,
+        "gateway": 120.471,
+        "finish": 76.518,
+        "ledger": 108.851,
+        "commit": 15.605,
+        "outsideCommit": 97.343
+      },
+      "syncSamples": 3367,
+      "ledgerSamples": 4592,
+      "pg": {
+        "chargeRequests": 4592,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 1225,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 27.84,
+        "waiting": 9,
+        "active": 8,
+        "acquireMaxMs": 935.086,
+        "unresolved": 2055,
+        "outbox": 22,
+        "unissued": 1499,
+        "breaker": 0,
+        "lagMax": 493.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": false,
+        "orders": 5924,
+        "deducted": 5924,
+        "paid": 4592,
+        "approved": 4592,
+        "coupons": 4592,
+        "approvedKrw": 45920000,
+        "orderKrw": 45920000,
+        "pending": 1332,
+        "undelivered": 0,
+        "reconcileSeconds": 60.741,
+        "pgRows": 4592,
+        "ledgerMismatch": 1332,
+        "stockMovements": 5924,
+        "redisLeft": 4076,
+        "redisPending": 0,
+        "passed": false
+      },
+      "badOrderCount": 10,
+      "samples": [
+        {
+          "seconds": 10.16,
+          "orders": 458,
+          "paid": 295,
+          "issued": 107,
+          "waiting": 0,
+          "active": 4,
+          "unresolved": 90,
+          "outbox": 5,
+          "unissued": 188
+        },
+        {
+          "seconds": 20.91,
+          "orders": 1135,
+          "paid": 729,
+          "issued": 344,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 354,
+          "outbox": 14,
+          "unissued": 385
+        },
+        {
+          "seconds": 31.48,
+          "orders": 1820,
+          "paid": 1140,
+          "issued": 594,
+          "waiting": 0,
+          "active": 8,
+          "unresolved": 601,
+          "outbox": 22,
+          "unissued": 546
+        },
+        {
+          "seconds": 42.16,
+          "orders": 2571,
+          "paid": 1566,
+          "issued": 853,
+          "waiting": 9,
+          "active": 8,
+          "unresolved": 927,
+          "outbox": 3,
+          "unissued": 713
+        },
+        {
+          "seconds": 53.35,
+          "orders": 3285,
+          "paid": 1958,
+          "issued": 1102,
+          "waiting": 9,
+          "active": 8,
+          "unresolved": 1230,
+          "outbox": 2,
+          "unissued": 856
+        },
+        {
+          "seconds": 64.11,
+          "orders": 4087,
+          "paid": 2450,
+          "issued": 1372,
+          "waiting": 7,
+          "active": 8,
+          "unresolved": 1529,
+          "outbox": 1,
+          "unissued": 1078
+        },
+        {
+          "seconds": 75.09,
+          "orders": 4848,
+          "paid": 2944,
+          "issued": 1635,
+          "waiting": 9,
+          "active": 8,
+          "unresolved": 1832,
+          "outbox": 3,
+          "unissued": 1309
+        },
+        {
+          "seconds": 85.99,
+          "orders": 5530,
+          "paid": 3371,
+          "issued": 1872,
+          "waiting": 5,
+          "active": 8,
+          "unresolved": 2055,
+          "outbox": 20,
+          "unissued": 1499
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 94.12,
+          "paid": 3664,
+          "issued": 2033,
+          "unissued": 1631,
+          "outbox": 7
+        },
+        {
+          "seconds": 104.17,
+          "paid": 3765,
+          "issued": 2972,
+          "unissued": 793,
+          "outbox": 0
+        },
+        {
+          "seconds": 114.23,
+          "paid": 3864,
+          "issued": 3859,
+          "unissued": 5,
+          "outbox": 1
+        },
+        {
+          "seconds": 124.28,
+          "paid": 3968,
+          "issued": 3968,
+          "unissued": 0,
+          "outbox": 0
+        }
+      ]
+    },
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 6646,
+        "registered": 6646,
+        "admitted": 6646,
+        "reserved": 6646,
+        "approved_sync": 3808,
+        "deferred": 2838,
+        "dropped_iterations": 2354,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 4612.55,
+      "orderP99": 1543.75,
+      "p95Ms": {
+        "checkout": 4040.5,
+        "admission": 2286,
+        "order": 1181.1,
+        "payment": 1104.16,
+        "early_checkout": 4627,
+        "late_checkout": 3636
+      },
+      "tps": {
+        "orders": 74.77,
+        "paid": 43.07,
+        "issued": 26.24
+      },
+      "spanP95Ms": {
+        "begin": 72.367,
+        "gateway": 105.032,
+        "finish": 68.809,
+        "ledger": 91.788,
+        "commit": 12.906,
+        "outsideCommit": 81.853
+      },
+      "syncSamples": 3808,
+      "ledgerSamples": 6646,
+      "pg": {
+        "chargeRequests": 6646,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 2838,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 27.38,
+        "waiting": 10,
+        "active": 8,
+        "acquireMaxMs": 227.929,
+        "unresolved": 2421,
+        "outbox": 26,
+        "unissued": 1482,
+        "breaker": 0,
+        "lagMax": 453.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 6646,
+        "deducted": 6646,
+        "paid": 6646,
+        "approved": 6646,
+        "coupons": 6646,
+        "approvedKrw": 66460000,
+        "orderKrw": 66460000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 38.967,
+        "pgRows": 6646,
+        "ledgerMismatch": 0,
+        "stockMovements": 6646,
+        "redisLeft": 3354,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "samples": [
+        {
+          "seconds": 10.1,
+          "orders": 509,
+          "paid": 350,
+          "issued": 134,
+          "waiting": 0,
+          "active": 8,
+          "unresolved": 87,
+          "outbox": 9,
+          "unissued": 216
+        },
+        {
+          "seconds": 20.72,
+          "orders": 1264,
+          "paid": 775,
+          "issued": 382,
+          "waiting": 3,
+          "active": 8,
+          "unresolved": 376,
+          "outbox": 9,
+          "unissued": 393
+        },
+        {
+          "seconds": 31.57,
+          "orders": 2032,
+          "paid": 1228,
+          "issued": 648,
+          "waiting": 1,
+          "active": 8,
+          "unresolved": 715,
+          "outbox": 3,
+          "unissued": 580
+        },
+        {
+          "seconds": 42.14,
+          "orders": 2869,
+          "paid": 1690,
+          "issued": 938,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1103,
+          "outbox": 6,
+          "unissued": 752
+        },
+        {
+          "seconds": 53.12,
+          "orders": 3655,
+          "paid": 2165,
+          "issued": 1224,
+          "waiting": 0,
+          "active": 8,
+          "unresolved": 1421,
+          "outbox": 5,
+          "unissued": 941
+        },
+        {
+          "seconds": 63.65,
+          "orders": 4497,
+          "paid": 2640,
+          "issued": 1515,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1743,
+          "outbox": 3,
+          "unissued": 1125
+        },
+        {
+          "seconds": 74.5,
+          "orders": 5358,
+          "paid": 3125,
+          "issued": 1827,
+          "waiting": 6,
+          "active": 8,
+          "unresolved": 2121,
+          "outbox": 4,
+          "unissued": 1298
+        },
+        {
+          "seconds": 85.32,
+          "orders": 6133,
+          "paid": 3590,
+          "issued": 2108,
+          "waiting": 10,
+          "active": 8,
+          "unresolved": 2421,
+          "outbox": 26,
+          "unissued": 1482
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 92.82,
+          "paid": 3918,
+          "issued": 2315,
+          "unissued": 1603,
+          "outbox": 3
+        },
+        {
+          "seconds": 102.87,
+          "paid": 4262,
+          "issued": 3235,
+          "unissued": 1027,
+          "outbox": 0
+        },
+        {
+          "seconds": 112.91,
+          "paid": 4657,
+          "issued": 4172,
+          "unissued": 485,
+          "outbox": 9
+        },
+        {
+          "seconds": 122.96,
+          "paid": 5078,
+          "issued": 5065,
+          "unissued": 13,
+          "outbox": 4
+        }
+      ]
+    },
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 6368,
+        "registered": 6368,
+        "admitted": 6368,
+        "reserved": 6368,
+        "approved_sync": 3964,
+        "deferred": 2404,
+        "dropped_iterations": 2632,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 4902.33,
+      "orderP99": 1502.93,
+      "p95Ms": {
+        "checkout": 4326,
+        "admission": 2502.65,
+        "order": 1271.27,
+        "payment": 1195.63,
+        "early_checkout": 4095.2,
+        "late_checkout": 3966.1
+      },
+      "tps": {
+        "orders": 69.37,
+        "paid": 44.82,
+        "issued": 24.62
+      },
+      "spanP95Ms": {
+        "begin": 72.52,
+        "gateway": 100.192,
+        "finish": 70.329,
+        "ledger": 90.454,
+        "commit": 12.963,
+        "outsideCommit": 79.83
+      },
+      "syncSamples": 3964,
+      "ledgerSamples": 5153,
+      "pg": {
+        "chargeRequests": 5153,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 1189,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 18.4,
+        "waiting": 10,
+        "active": 8,
+        "acquireMaxMs": 336.839,
+        "unresolved": 1933,
+        "outbox": 15,
+        "unissued": 1853,
+        "breaker": 0,
+        "lagMax": 411.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": false,
+        "orders": 6368,
+        "deducted": 6368,
+        "paid": 5153,
+        "approved": 5153,
+        "coupons": 5153,
+        "approvedKrw": 51530000,
+        "orderKrw": 51530000,
+        "pending": 1215,
+        "undelivered": 0,
+        "reconcileSeconds": 60.614,
+        "pgRows": 5153,
+        "ledgerMismatch": 1215,
+        "stockMovements": 6368,
+        "redisLeft": 3632,
+        "redisPending": 0,
+        "passed": false
+      },
+      "badOrderCount": 10,
+      "samples": [
+        {
+          "seconds": 10.08,
+          "orders": 660,
+          "paid": 505,
+          "issued": 181,
+          "waiting": 0,
+          "active": 7,
+          "unresolved": 68,
+          "outbox": 15,
+          "unissued": 324
+        },
+        {
+          "seconds": 21.01,
+          "orders": 1343,
+          "paid": 976,
+          "issued": 439,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 302,
+          "outbox": 10,
+          "unissued": 537
+        },
+        {
+          "seconds": 31.55,
+          "orders": 1996,
+          "paid": 1395,
+          "issued": 665,
+          "waiting": 10,
+          "active": 8,
+          "unresolved": 532,
+          "outbox": 1,
+          "unissued": 730
+        },
+        {
+          "seconds": 42.78,
+          "orders": 2734,
+          "paid": 1845,
+          "issued": 918,
+          "waiting": 9,
+          "active": 8,
+          "unresolved": 801,
+          "outbox": 8,
+          "unissued": 927
+        },
+        {
+          "seconds": 53.56,
+          "orders": 3523,
+          "paid": 2360,
+          "issued": 1203,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1069,
+          "outbox": 4,
+          "unissued": 1157
+        },
+        {
+          "seconds": 64.48,
+          "orders": 4298,
+          "paid": 2889,
+          "issued": 1481,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 1332,
+          "outbox": 5,
+          "unissued": 1408
+        },
+        {
+          "seconds": 74.94,
+          "orders": 5148,
+          "paid": 3392,
+          "issued": 1773,
+          "waiting": 7,
+          "active": 8,
+          "unresolved": 1675,
+          "outbox": 2,
+          "unissued": 1619
+        },
+        {
+          "seconds": 85.78,
+          "orders": 5911,
+          "paid": 3898,
+          "issued": 2045,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1933,
+          "outbox": 6,
+          "unissued": 1853
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 92.82,
+          "paid": 4272,
+          "issued": 2226,
+          "unissued": 2046,
+          "outbox": 4
+        },
+        {
+          "seconds": 102.87,
+          "paid": 4369,
+          "issued": 3252,
+          "unissued": 1117,
+          "outbox": 5
+        },
+        {
+          "seconds": 112.9,
+          "paid": 4465,
+          "issued": 4150,
+          "unissued": 315,
+          "outbox": 3
+        },
+        {
+          "seconds": 122.94,
+          "paid": 4566,
+          "issued": 4561,
+          "unissued": 5,
+          "outbox": 0
+        }
+      ]
+    },
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 6522,
+        "registered": 6522,
+        "admitted": 6522,
+        "reserved": 6522,
+        "approved_sync": 4543,
+        "deferred": 1979,
+        "dropped_iterations": 2478,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 4441.58,
+      "orderP99": 1375.68,
+      "p95Ms": {
+        "checkout": 4294.95,
+        "admission": 2220.95,
+        "order": 1171.28,
+        "payment": 1157.44,
+        "early_checkout": 4446.2,
+        "late_checkout": 3488.6
+      },
+      "tps": {
+        "orders": 71.73,
+        "paid": 52.62,
+        "issued": 26.11
+      },
+      "spanP95Ms": {
+        "begin": 69.178,
+        "gateway": 95.64,
+        "finish": 68.138,
+        "ledger": 87.859,
+        "commit": 13.576,
+        "outsideCommit": 78.14
+      },
+      "syncSamples": 4543,
+      "ledgerSamples": 6522,
+      "pg": {
+        "chargeRequests": 6522,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 1979,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 19.89,
+        "waiting": 11,
+        "active": 8,
+        "acquireMaxMs": 259.272,
+        "unresolved": 1499,
+        "outbox": 16,
+        "unissued": 2324,
+        "breaker": 0,
+        "lagMax": 757.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 6522,
+        "deducted": 6522,
+        "paid": 6522,
+        "approved": 6522,
+        "coupons": 6522,
+        "approvedKrw": 65220000,
+        "orderKrw": 65220000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 21.049,
+        "pgRows": 6522,
+        "ledgerMismatch": 0,
+        "stockMovements": 6522,
+        "redisLeft": 3478,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "samples": [
+        {
+          "seconds": 10.1,
+          "orders": 581,
+          "paid": 470,
+          "issued": 155,
+          "waiting": 11,
+          "active": 8,
+          "unresolved": 66,
+          "outbox": 5,
+          "unissued": 315
+        },
+        {
+          "seconds": 21.22,
+          "orders": 1292,
+          "paid": 1219,
+          "issued": 430,
+          "waiting": 1,
+          "active": 8,
+          "unresolved": 22,
+          "outbox": 16,
+          "unissued": 789
+        },
+        {
+          "seconds": 31.92,
+          "orders": 2004,
+          "paid": 1891,
+          "issued": 699,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 67,
+          "outbox": 6,
+          "unissued": 1192
+        },
+        {
+          "seconds": 42.69,
+          "orders": 2780,
+          "paid": 2474,
+          "issued": 983,
+          "waiting": 0,
+          "active": 7,
+          "unresolved": 243,
+          "outbox": 15,
+          "unissued": 1491
+        },
+        {
+          "seconds": 53.19,
+          "orders": 3606,
+          "paid": 3015,
+          "issued": 1277,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 494,
+          "outbox": 2,
+          "unissued": 1738
+        },
+        {
+          "seconds": 64.13,
+          "orders": 4393,
+          "paid": 3488,
+          "issued": 1546,
+          "waiting": 9,
+          "active": 8,
+          "unresolved": 789,
+          "outbox": 4,
+          "unissued": 1942
+        },
+        {
+          "seconds": 74.89,
+          "orders": 5240,
+          "paid": 3976,
+          "issued": 1854,
+          "waiting": 10,
+          "active": 8,
+          "unresolved": 1188,
+          "outbox": 1,
+          "unissued": 2122
+        },
+        {
+          "seconds": 85.87,
+          "orders": 6016,
+          "paid": 4457,
+          "issued": 2133,
+          "waiting": 1,
+          "active": 8,
+          "unresolved": 1499,
+          "outbox": 6,
+          "unissued": 2324
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 93.29,
+          "paid": 4778,
+          "issued": 2328,
+          "unissued": 2450,
+          "outbox": 17
+        },
+        {
+          "seconds": 103.33,
+          "paid": 5148,
+          "issued": 3235,
+          "unissued": 1913,
+          "outbox": 16
+        },
+        {
+          "seconds": 113.38,
+          "paid": 5554,
+          "issued": 4127,
+          "unissued": 1427,
+          "outbox": 0
+        },
+        {
+          "seconds": 123.43,
+          "paid": 5891,
+          "issued": 4859,
+          "unissued": 1032,
+          "outbox": 12
+        }
+      ]
+    },
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 5327,
+        "registered": 5327,
+        "admitted": 5327,
+        "reserved": 5327,
+        "approved_sync": 3522,
+        "deferred": 1805,
+        "dropped_iterations": 3674,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 6817.74,
+      "orderP99": 2124.49,
+      "p95Ms": {
+        "checkout": 5194.3,
+        "admission": 2871.7,
+        "order": 1514.79,
+        "payment": 1435.08,
+        "early_checkout": 4967.35,
+        "late_checkout": 4591.25
+      },
+      "tps": {
+        "orders": 58.37,
+        "paid": 41.29,
+        "issued": 20.89
+      },
+      "spanP95Ms": {
+        "begin": 87.063,
+        "gateway": 101.237,
+        "finish": 81.641,
+        "ledger": 93.053,
+        "commit": 13.858,
+        "outsideCommit": 82.567
+      },
+      "syncSamples": 3522,
+      "ledgerSamples": 4707,
+      "pg": {
+        "chargeRequests": 4707,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 1185,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 20.11,
+        "waiting": 10,
+        "active": 8,
+        "acquireMaxMs": 330.949,
+        "unresolved": 1347,
+        "outbox": 18,
+        "unissued": 1816,
+        "breaker": 0,
+        "lagMax": 591.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": false,
+        "orders": 5327,
+        "deducted": 5327,
+        "paid": 4703,
+        "approved": 4703,
+        "coupons": 4699,
+        "approvedKrw": 47030000,
+        "orderKrw": 47030000,
+        "pending": 624,
+        "undelivered": 4,
+        "reconcileSeconds": 60.415,
+        "pgRows": 4705,
+        "ledgerMismatch": 626,
+        "stockMovements": 5327,
+        "redisLeft": 4673,
+        "redisPending": 0,
+        "passed": false
+      },
+      "badOrderCount": 10,
+      "samples": [
+        {
+          "seconds": 10.13,
+          "orders": 500,
+          "paid": 387,
+          "issued": 122,
+          "waiting": 1,
+          "active": 8,
+          "unresolved": 54,
+          "outbox": 18,
+          "unissued": 265
+        },
+        {
+          "seconds": 21.0,
+          "orders": 1158,
+          "paid": 937,
+          "issued": 356,
+          "waiting": 10,
+          "active": 8,
+          "unresolved": 132,
+          "outbox": 12,
+          "unissued": 581
+        },
+        {
+          "seconds": 32.41,
+          "orders": 1676,
+          "paid": 1391,
+          "issued": 537,
+          "waiting": 7,
+          "active": 8,
+          "unresolved": 213,
+          "outbox": 18,
+          "unissued": 854
+        },
+        {
+          "seconds": 43.49,
+          "orders": 2274,
+          "paid": 1825,
+          "issued": 760,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 397,
+          "outbox": 3,
+          "unissued": 1065
+        },
+        {
+          "seconds": 54.17,
+          "orders": 2940,
+          "paid": 2239,
+          "issued": 998,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 611,
+          "outbox": 11,
+          "unissued": 1241
+        },
+        {
+          "seconds": 64.75,
+          "orders": 3608,
+          "paid": 2684,
+          "issued": 1237,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 832,
+          "outbox": 0,
+          "unissued": 1447
+        },
+        {
+          "seconds": 75.5,
+          "orders": 4277,
+          "paid": 3126,
+          "issued": 1480,
+          "waiting": 3,
+          "active": 8,
+          "unresolved": 1091,
+          "outbox": 8,
+          "unissued": 1646
+        },
+        {
+          "seconds": 86.16,
+          "orders": 4938,
+          "paid": 3526,
+          "issued": 1710,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1347,
+          "outbox": 13,
+          "unissued": 1816
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 93.46,
+          "paid": 3795,
+          "issued": 1863,
+          "unissued": 1932,
+          "outbox": 5
+        },
+        {
+          "seconds": 103.5,
+          "paid": 3891,
+          "issued": 2722,
+          "unissued": 1169,
+          "outbox": 1
+        },
+        {
+          "seconds": 113.54,
+          "paid": 3988,
+          "issued": 3615,
+          "unissued": 373,
+          "outbox": 6
+        },
+        {
+          "seconds": 123.57,
+          "paid": 4095,
+          "issued": 4091,
+          "unissued": 4,
+          "outbox": 1
+        }
+      ]
+    },
+    {
+      "vus": 256,
+      "rate": 100,
+      "permits": 120,
+      "passed": false,
+      "gates": {
+        "checkoutAndLedger": false,
+        "sampling": true,
+        "noConnectionTimeout": true,
+        "noFailedEvents": true,
+        "drained": false
+      },
+      "counts": {
+        "iterations": 5415,
+        "registered": 5415,
+        "admitted": 5415,
+        "reserved": 5415,
+        "approved_sync": 3163,
+        "deferred": 2252,
+        "dropped_iterations": 3586,
+        "throttled": 0,
+        "sold_out": 0
+      },
+      "technicalErrorRate": 0,
+      "checkoutP99": 5925.16,
+      "orderP99": 1924.06,
+      "p95Ms": {
+        "checkout": 4991.9,
+        "admission": 2811.9,
+        "order": 1464.67,
+        "payment": 1380.57,
+        "early_checkout": 4906,
+        "late_checkout": 5980.8
+      },
+      "tps": {
+        "orders": 59.65,
+        "paid": 38.01,
+        "issued": 20.93
+      },
+      "spanP95Ms": {
+        "begin": 85.183,
+        "gateway": 116.496,
+        "finish": 79.791,
+        "ledger": 100.757,
+        "commit": 14.628,
+        "outsideCommit": 89.184
+      },
+      "syncSamples": 3163,
+      "ledgerSamples": 5415,
+      "pg": {
+        "chargeRequests": 5415,
+        "repeatedPostKeys": 0,
+        "lookupFoundKeys": 0,
+        "lookupMisses": 2252,
+        "lookupFoundWithOnePost": 0,
+        "timeoutWarnings": 0
+      },
+      "peaks": {
+        "cpuPct": 18.38,
+        "waiting": 8,
+        "active": 8,
+        "acquireMaxMs": 435.222,
+        "unresolved": 1682,
+        "outbox": 31,
+        "unissued": 1570,
+        "breaker": 0,
+        "lagMax": 389.0
+      },
+      "connectionTimeouts": 0,
+      "reconciliation": {
+        "db_ok": true,
+        "orders": 5415,
+        "deducted": 5415,
+        "paid": 5415,
+        "approved": 5415,
+        "coupons": 5415,
+        "approvedKrw": 54150000,
+        "orderKrw": 54150000,
+        "pending": 0,
+        "undelivered": 0,
+        "reconcileSeconds": 24.787,
+        "pgRows": 5415,
+        "ledgerMismatch": 0,
+        "stockMovements": 5415,
+        "redisLeft": 4585,
+        "redisPending": 0,
+        "passed": true
+      },
+      "badOrderCount": 0,
+      "samples": [
+        {
+          "seconds": 10.08,
+          "orders": 543,
+          "paid": 416,
+          "issued": 143,
+          "waiting": 0,
+          "active": 7,
+          "unresolved": 59,
+          "outbox": 7,
+          "unissued": 273
+        },
+        {
+          "seconds": 21.04,
+          "orders": 1134,
+          "paid": 843,
+          "issued": 351,
+          "waiting": 0,
+          "active": 8,
+          "unresolved": 242,
+          "outbox": 21,
+          "unissued": 492
+        },
+        {
+          "seconds": 31.7,
+          "orders": 1817,
+          "paid": 1275,
+          "issued": 585,
+          "waiting": 6,
+          "active": 8,
+          "unresolved": 448,
+          "outbox": 0,
+          "unissued": 690
+        },
+        {
+          "seconds": 42.63,
+          "orders": 2486,
+          "paid": 1686,
+          "issued": 817,
+          "waiting": 0,
+          "active": 8,
+          "unresolved": 726,
+          "outbox": 1,
+          "unissued": 869
+        },
+        {
+          "seconds": 53.65,
+          "orders": 3151,
+          "paid": 2117,
+          "issued": 1066,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 974,
+          "outbox": 31,
+          "unissued": 1051
+        },
+        {
+          "seconds": 64.35,
+          "orders": 3827,
+          "paid": 2512,
+          "issued": 1292,
+          "waiting": 2,
+          "active": 8,
+          "unresolved": 1212,
+          "outbox": 18,
+          "unissued": 1220
+        },
+        {
+          "seconds": 75.09,
+          "orders": 4500,
+          "paid": 2925,
+          "issued": 1531,
+          "waiting": 4,
+          "active": 8,
+          "unresolved": 1507,
+          "outbox": 11,
+          "unissued": 1394
+        },
+        {
+          "seconds": 86.04,
+          "orders": 5074,
+          "paid": 3303,
+          "issued": 1733,
+          "waiting": 8,
+          "active": 8,
+          "unresolved": 1682,
+          "outbox": 24,
+          "unissued": 1570
+        }
+      ],
+      "cooldown": [
+        {
+          "seconds": 93.41,
+          "paid": 3542,
+          "issued": 1880,
+          "unissued": 1662,
+          "outbox": 0
+        },
+        {
+          "seconds": 103.46,
+          "paid": 3842,
+          "issued": 2582,
+          "unissued": 1260,
+          "outbox": 0
+        },
+        {
+          "seconds": 113.53,
+          "paid": 4190,
+          "issued": 3300,
+          "unissued": 890,
+          "outbox": 12
+        },
+        {
+          "seconds": 123.57,
+          "paid": 4538,
+          "issued": 4049,
+          "unissued": 489,
+          "outbox": 16
+        }
+      ]
+    }
+  ]
+}

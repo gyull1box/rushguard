@@ -38,6 +38,8 @@ class Processor(BaseHTTPRequestHandler):
     def reply(self, code, data):
         body = json.dumps(data).encode()
         self.send_response(code)
+        # BaseHTTPRequestHandler serves one request per HTTP/1.0 connection.
+        self.send_header("Connection", "close")
         self.send_header("Content-Type", "application/json")
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()

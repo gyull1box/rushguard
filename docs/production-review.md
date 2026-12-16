@@ -23,7 +23,7 @@
 
 ## 처리량 예산
 
-아래 단건 Relay의 계산은 개선 전 기준이다. 배치 적용 결과와 남은 한계는 [Step 4-1 보고서](benchmarks/relay.md)에 기록했다. 미확정 결제 복구와 예약 만료 워커는 이번 변경 범위에서 제외했다.
+아래 단건 Relay의 계산은 개선 전 기준이다. 배치 적용 결과와 남은 한계는 [Step 4-1 보고서](benchmarks/relay.md)에 기록했다. 아래 복구 상한은 직렬 처리 당시의 값이다. 이후 [복구 워커 실험](benchmarks/recovery.md)에서 최대 4건 동시 처리와 64묶음·2초 선점 제한을 적용했다.
 
 [Workers](../app/src/main/java/io/timedeal/payment/Workers.java)의 fixedDelay는 직전 작업 완료 후 기다리는 시간이다. 단일 JVM, 각 워커 한 개에서 처리량 상한은 배치 건수 ÷ (처리 시간 + 대기 시간)이다.
 

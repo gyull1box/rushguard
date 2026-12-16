@@ -75,7 +75,7 @@ def ready(proc, check):
 
 
 def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
-          timings=False, ledger_mode="wal", permits=None):
+          timings=False, ledger_mode="wal", permits=None, app_jar=None):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -94,7 +94,7 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
     apps = []
     for lane in (("flash",) if flash_only else ("flash", "regular")):
         number = port()
-        proc = launch(lane, "java", "-Xmx384m", "-jar", "target/timedeal-0.1.0-SNAPSHOT.jar",
+        proc = launch(lane, "java", "-Xmx384m", "-jar", app_jar or "target/timedeal-0.1.0-SNAPSHOT.jar",
                       "--spring.profiles.active=payment," + lane, "--server.address=127.0.0.1",
                       "--server.port="+str(number), "--deal.strategy=LUA",
                       "--deal.redis=redis://127.0.0.1:"+str(redis.port),

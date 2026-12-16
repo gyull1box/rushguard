@@ -5,6 +5,8 @@ import io.timedeal.TrafficLane;
 import io.timedeal.payment.PaymentService.Receipt;
 import io.timedeal.payment.domain.*;
 import java.util.UUID;
+import java.util.List;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.context.annotation.Profile;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Repository;
@@ -99,16 +101,21 @@ class PaymentTransactions {
                 (rs,n) -> new Receipt(order, rs.getLong(1), rs.getString(2), rs.getString(3)), order);
     }
 
-    @Transactional
-    public Long claimDue() {
-        var rows = db.query("""
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public List<Long> claimDue(int limit) {
+        if (limit < 1 || limit > PaymentService.RECOVERY_PARALLELISM) throw new IllegalArgumentException("Invalid recovery batch");
+        var ids = db.query("""
                 SELECT order_id FROM payments WHERE status IN ('PENDING','UNKNOWN')
                 AND updated_at < UTC_TIMESTAMP(6) - INTERVAL 5 SECOND
-                ORDER BY updated_at,id LIMIT 1 FOR UPDATE SKIP LOCKED
-                """, (rs,i) -> rs.getLong(1));
-        if (rows.isEmpty()) return null;
-        db.update("UPDATE payments SET updated_at=UTC_TIMESTAMP(6) WHERE order_id=?", rows.getFirst());
-        return rows.getFirst();
+                ORDER BY updated_at,id LIMIT ? FOR UPDATE SKIP LOCKED
+                """, (rs,i) -> rs.getLong(1), limit);
+        if (!ids.isEmpty()) {
+            String slots = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+            int claimed = db.update("UPDATE payments SET updated_at=UTC_TIMESTAMP(6) WHERE order_id IN ("
+                    + slots + ")", ids.toArray());
+            if (claimed != ids.size()) throw new IllegalStateException("Incomplete recovery claim");
+        }
+        return ids;
     }
 
     Order paying(long id) {

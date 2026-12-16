@@ -51,6 +51,7 @@ class PaymentFlowTest {
     @Autowired PaymentService payments;
     @Autowired TransactionTemplate tx;
     @Autowired PaymentGateway pg;
+    @Autowired PaymentTransactions transactions;
     @Autowired OutboxRelay relay;
     @Autowired CouponConsumer coupons;
     @Autowired RedissonClient redis;
@@ -241,6 +242,42 @@ class PaymentFlowTest {
         due();
         assertEquals(CircuitBreaker.State.CLOSED,pg.breaker.getState());
         assertEquals(6,count("SELECT COUNT(*) FROM payments WHERE status='APPROVED'"));
+    }
+
+    @Test void recoveryClaimsAreBoundedAndCrashLeasesExpire() {
+        pg.breaker.transitionToForcedOpenState();
+        for (int i=1; i<=6; i++)
+            assertEquals("PENDING",payments.pay(order(i),i,"claim-"+i,10000).status());
+        assertTrue(transactions.claimDue(4).isEmpty());
+        db.update("UPDATE payments SET updated_at=UTC_TIMESTAMP()-INTERVAL 10 SECOND");
+        var claimed = transactions.claimDue(4);
+        assertEquals(4, claimed.size());
+        var remaining = transactions.claimDue(4);
+        assertEquals(2, remaining.size());
+        assertTrue(Collections.disjoint(claimed, remaining));
+        assertTrue(transactions.claimDue(4).isEmpty());
+        pg.breaker.reset();
+        due();
+        assertEquals(6,count("SELECT COUNT(*) FROM payments WHERE status='APPROVED'"));
+    }
+
+    @Test void concurrentRecoveryDrainsMoreThanOneLegacyBatchWithoutDuplicateCharges() throws Exception {
+        double before = charges();
+        pg.breaker.transitionToForcedOpenState();
+        for (int i=1; i<=20; i++)
+            assertEquals("PENDING",payments.pay(order(i),i,"drain-"+i,10000).status());
+        pg.breaker.reset();
+        db.update("UPDATE payments SET updated_at=UTC_TIMESTAMP()-INTERVAL 10 SECOND");
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            var one = pool.submit(payments::recover);
+            var two = pool.submit(payments::recover);
+            one.get(15,TimeUnit.SECONDS);
+            two.get(15,TimeUnit.SECONDS);
+        }
+        assertEquals(20,charges()-before);
+        assertEquals(20,count("SELECT COUNT(*) FROM payments WHERE status='APPROVED'"));
+        assertEquals(20,count("SELECT COUNT(*) FROM outbox_events"));
+        assertEquals(0,count("SELECT available_qty FROM inventory WHERE deal_id="+deal));
     }
 
     @Test void interruptedAfterPgCommit() throws Exception {

@@ -43,6 +43,12 @@ class PaymentGateway {
         metrics.gauge("pg.breaker.open", breaker, b -> b.getState() == CircuitBreaker.State.OPEN ? 1 : 0);
     }
 
+    int recoverySlots() {
+        // Only a hint. The shared bulkhead still enforces the actual limit.
+        int free = capacity.getMetrics().getAvailableConcurrentCalls();
+        return Math.min(free, breaker.getState() == CircuitBreaker.State.CLOSED ? PaymentService.RECOVERY_PARALLELISM : 1);
+    }
+
     Settlement charge(UUID merchantId, long amount, boolean recover) {
         // Capacity rejection and open circuit mean no HTTP request was sent.
         return capacity.executeSupplier(() -> breaker.executeSupplier(() -> {

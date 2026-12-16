@@ -5,6 +5,9 @@ import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
 import io.micrometer.core.instrument.MeterRegistry;
 import io.timedeal.payment.domain.*;
 import io.timedeal.payment.PaymentTransactions.Order;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.slf4j.*;
 import org.springframework.context.annotation.Profile;
 import org.springframework.dao.DuplicateKeyException;
@@ -16,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Profile("payment")
 @Transactional(propagation = Propagation.NEVER)
 public class PaymentService {
+    static final int RECOVERY_PARALLELISM = 4;
     static final String TOPIC = "payment.approved.v1";
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     public record Receipt(long orderId, long amountKrw, String status, String pgReference) {
@@ -71,11 +75,22 @@ public class PaymentService {
     }
 
     public void recover() {
-        for (int n = 0; n < 16; n++) {
-            Long id = transactions.claimDue();
-            if (id == null) break;
-            Order order = transactions.paying(id);
-            if (order != null) dispatch(order, true, 0);
+        long started = System.nanoTime();
+        // Bound work per scheduler tick. No queued claims beyond the current wave.
+        try (var executor = Executors.newVirtualThreadPerTaskExecutor()) {
+            for (int wave = 0; wave < 64 && System.nanoTime() - started < TimeUnit.SECONDS.toNanos(2); wave++) {
+                int slots = gateway.recoverySlots();
+                if (slots == 0) return;
+                var ids = transactions.claimDue(slots);
+                if (ids.isEmpty()) return;
+                var tasks = ids.stream().map(id -> CompletableFuture.supplyAsync(() -> {
+                    Order order = transactions.paying(id);
+                    return order == null || !dispatch(order, true, 0).pending();
+                }, executor)).toList();
+                CompletableFuture.allOf(tasks.toArray(CompletableFuture[]::new)).join();
+                // Let an overloaded or unavailable PG recover before claiming more.
+                if (tasks.stream().anyMatch(task -> !task.join()) || ids.size() < slots) return;
+            }
         }
     }
 
