@@ -103,7 +103,7 @@ class PaymentTransactions {
 
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public List<Long> claimDue(int limit) {
-        if (limit < 1 || limit > PaymentService.RECOVERY_PARALLELISM) throw new IllegalArgumentException("Invalid recovery batch");
+        if (limit < 1 || limit > PaymentService.MAX_RECOVERY_PARALLELISM) throw new IllegalArgumentException("Invalid recovery batch");
         var ids = db.query("""
                 SELECT order_id FROM payments WHERE status IN ('PENDING','UNKNOWN')
                 AND updated_at < UTC_TIMESTAMP(6) - INTERVAL 5 SECOND

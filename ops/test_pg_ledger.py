@@ -2,6 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import json
+import time
 import unittest
 from urllib.error import HTTPError
 from urllib.request import urlopen
@@ -11,6 +12,22 @@ from chaos import call, child, port, ready, url
 
 
 class LedgerTests(unittest.TestCase):
+    def test_fixed_delay_applies_to_charge_and_lookup(self):
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            number = port()
+            base = url(number)
+            with child(root/"pg.log", "python3", "pg-simulator/server.py",
+                       "--port", str(number), "--db", str(root/"ledger.sqlite"),
+                       "--delay-ms", "50", "--backlog", "64", "--recovery-outage") as proc:
+                ready(proc, lambda: call(base+"/health", method="GET")["mode"] == "normal")
+                endpoint = base+"/charges/"+str(uuid.uuid4())
+                for data in (b"10000", None):
+                    start = time.monotonic()
+                    with urlopen(endpoint, data=data, timeout=5) as response:
+                        self.assertEqual(json.load(response)["status"], "APPROVED")
+                    self.assertGreaterEqual(time.monotonic()-start, .05)
+
     def test_concurrent_replay_conflict_and_restart(self):
         with TemporaryDirectory() as directory:
             root = Path(directory)

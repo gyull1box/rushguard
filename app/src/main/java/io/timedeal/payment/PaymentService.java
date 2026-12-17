@@ -19,7 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Profile("payment")
 @Transactional(propagation = Propagation.NEVER)
 public class PaymentService {
-    static final int RECOVERY_PARALLELISM = 4;
+    static final int MAX_RECOVERY_PARALLELISM = 12;
     static final String TOPIC = "payment.approved.v1";
     private static final Logger log = LoggerFactory.getLogger(PaymentService.class);
     public record Receipt(long orderId, long amountKrw, String status, String pgReference) {

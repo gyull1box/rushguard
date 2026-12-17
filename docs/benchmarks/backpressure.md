@@ -1,5 +1,7 @@
 # 미확정 결제 기반 백프레셔 검증
 
+[후속 실험](pg-grid.md)에서 백프레셔를 끄고 PG 지연·복구 동시성과 시뮬레이터 연결 대기열의 영향을 분리했다.
+
 **B의 고정 입장 설정을 유지한다.** 초당 구매자 40명으로 30분씩 세 쌍을 측정했다. 양쪽 모두 최종 정산 3/3회 성공, 전체 기준은 고정 2/3회와 동적 0/3회였다. 동적 제어는 세 쌍 모두 구매 지연과 시작 누락을 늘렸고 결제 처리량을 낮췄다. 설정은 기본적으로 꺼져 있다.
 
 [회차별 JSON](backpressure.json) · [시계열 CSV](backpressure.csv) · [정책](../../app/src/main/java/io/timedeal/queue/PaymentBackpressure.java) · [분석기](../../ops/backpressure.py) · [이전 B·D 비교](endurance.md)

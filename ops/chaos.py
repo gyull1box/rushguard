@@ -76,7 +76,8 @@ def ready(proc, check):
 
 def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
           timings=False, ledger_mode="wal", permits=None, app_jar=None, coupon_case=None,
-          payment_backpressure=False):
+          payment_backpressure=False, pg_delay_ms=0, recovery_outage=False,
+          recovery_parallelism=4, pg_capacity=8, pg_backlog=None):
     def launch(name, *cmd):
         return stack.enter_context(child(output / (name + ".log"), *cmd))
 
@@ -89,6 +90,9 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
     os.environ["PG_URL"] = pg = url(pg_port)
     simulator = launch("pg", "python3", "pg-simulator/server.py", "--port", str(pg_port),
                        "--db", str(output / "pg.sqlite"), "--ledger-mode", ledger_mode,
+                       "--delay-ms", str(pg_delay_ms),
+                       *(["--backlog", str(pg_backlog)] if pg_backlog is not None else []),
+                       *(["--recovery-outage"] if recovery_outage else []),
                        *(["--timings"] if timings else []))
     ready(simulator, lambda: call(pg+"/health", method="GET")["mode"] == "normal")
     ready(broker, lambda: address.exists() and address.read_text().strip())
@@ -114,6 +118,8 @@ def start(stack, output, tmp, mysql, redis, *, lifetime=600, flash_only=False,
                       "--spring.kafka.bootstrap-servers="+address.read_text().strip(), "--payment.pg="+pg,
                       *([f"--deal.queue.permits-per-second={permits}"] if permits else []),
                       f"--deal.queue.payment-backpressure={str(payment_backpressure).lower()}",
+                      f"--payment.recovery-parallelism={recovery_parallelism}",
+                      f"--payment.bulkhead-size={pg_capacity}",
                       *coupon_args,
                       *(["--logging.level.io.timedeal.payment.PaymentService=DEBUG"] if timings else []))
         apps.append((url(number), proc))

@@ -1,6 +1,7 @@
 """Sustained local checkout test. Run from the repository root with dedicated services."""
 import argparse
 import hashlib
+from http.server import ThreadingHTTPServer
 from contextlib import ExitStack, closing
 import json
 import os
@@ -40,7 +41,7 @@ def sample(base, db, deal, elapsed, phase):
                 "jvm_gc_pause_seconds_count", "jvm_threads_live_threads", "process_files_open_files",
                 "hikaricp_connections", "kafka_consumer_fetch_manager_records_lag_max",
                 "outbox_", "payment_unresolved", "pg_breaker_open", "process_cpu_usage",
-                "admission_payment_", "admission_rate")):
+                "admission_payment_", "admission_rate", "pg_recovery_", "pg_bulkhead_limit", "pg_deferred_total")):
             name, value = line.rsplit(" ", 1)
             metrics[name] = value
     info = dict(line.split(":",1) for line in redis("INFO","memory").splitlines() if ":" in line)
@@ -91,7 +92,9 @@ def run(args, root):
             SimpleNamespace(port=int(os.getenv("REDIS_PORT","6379"))),
             lifetime=seconds+600, flash_only=True, timings=args.timings, ledger_mode=args.ledger_mode,
             permits=args.permits, app_jar=args.app_jar, coupon_case=args.coupon_case,
-            payment_backpressure=args.payment_backpressure)
+            payment_backpressure=args.payment_backpressure, pg_delay_ms=args.pg_delay_ms,
+            recovery_outage=args.recovery_outage, recovery_parallelism=args.recovery_parallelism,
+            pg_capacity=args.pg_capacity, pg_backlog=args.pg_backlog)
         deal = seed(db, stock)
         env = dict(os.environ, BASE_URL=base, PROFILE="soak", PHASE="payment", DEAL=str(deal),
                    VUS=str(args.vus), SOAK_SECONDS=str(seconds), SOAK_RATE=str(rate),
@@ -112,7 +115,7 @@ def run(args, root):
                 try:
                     while proc.poll() is None:
                         try:
-                            proc.wait(timeout=10)
+                            proc.wait(timeout=2 if args.recovery_outage else 10)
                         except subprocess.TimeoutExpired:
                             try:
                                 collect("load")
@@ -136,6 +139,9 @@ def run(args, root):
                   and not k6["dropped_iterations"]["count"])
         report = dict(seconds=seconds, rate=rate, vus=args.vus, permits=args.permits, stock=stock, k6=k6,
                       couponCase=args.coupon_case, jarSha256=digest, paymentBackpressure=args.payment_backpressure,
+                      pgDelayMs=args.pg_delay_ms, recoveryOutage=args.recovery_outage,
+                      recoveryParallelism=args.recovery_parallelism, pgCapacity=args.pg_capacity,
+                      pgBacklog=args.pg_backlog,
                       ledgerMode=args.ledger_mode, timings=args.timings,
                       reconciliation=result, scrapeTimeouts=scrape_timeouts, passed=passed and not scrape_timeouts)
         (root/"report.json").write_text(json.dumps(report,indent=2))
@@ -153,9 +159,17 @@ if __name__ == "__main__":
     parser.add_argument("--coupon-case", choices=list("ABCD"), help="A/B shared, C/D isolated, B/D batched")
     parser.add_argument("--app-jar", help="Local Spring Boot JAR for controlled comparisons")
     parser.add_argument("--payment-backpressure", action="store_true")
+    parser.add_argument("--pg-delay-ms", type=int, default=0)
+    parser.add_argument("--recovery-outage", action="store_true")
+    parser.add_argument("--recovery-parallelism", type=int, default=4)
+    parser.add_argument("--pg-capacity", type=int, default=8)
+    parser.add_argument("--pg-backlog", type=int, default=ThreadingHTTPServer.request_queue_size)
     parser.add_argument("--vus", type=int, default=32)
     parser.add_argument("--permits", type=int, default=50)
     args = parser.parse_args()
+    if not (0 <= args.pg_delay_ms <= 10000 and args.pg_backlog > 0
+            and 1 <= args.recovery_parallelism <= min(12, args.pg_capacity)):
+        parser.error("Invalid PG delay, recovery parallelism or PG capacity")
     if not (60 <= args.seconds <= 6600 and 1 <= args.rate <= 200
             and 1 <= args.vus <= 256 and 1 <= args.permits <= 200):
         parser.error("seconds must be 60..6600 and rate and permits 1..200, vus 1..256")

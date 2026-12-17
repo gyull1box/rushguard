@@ -14,14 +14,27 @@ parser.add_argument("--port", type=int, default=8091)
 parser.add_argument("--backlog", type=int, default=ThreadingHTTPServer.request_queue_size)
 parser.add_argument("--db", default="pg-simulator/ledger.sqlite")
 parser.add_argument("--timings", action="store_true")
+parser.add_argument("--delay-ms", type=int, default=0)
+parser.add_argument("--recovery-outage", action="store_true",
+                    help="Return 503 in [20,25)s after first charge endpoint access")
 parser.add_argument("--ledger-mode", choices=("legacy", "wal"), default="wal")
 args = parser.parse_args()
+if not 0 <= args.delay_ms <= 10000:
+    parser.error("delay-ms must be 0..10000")
 if args.backlog < 1:
     parser.error("backlog must be positive")
 
 
 class ProcessorServer(ThreadingHTTPServer):
     request_queue_size = args.backlog
+    first_call = None
+
+    def in_outage(self):
+        with self.clock_lock:
+            now = time.monotonic()
+            if self.first_call is None:
+                self.first_call = now
+            return 20 <= now - self.first_call < 25
 
 
 @contextmanager
@@ -73,7 +86,7 @@ class Processor(BaseHTTPRequestHandler):
 
     def charge(self, create):
         mode = self.server.mode
-        if mode == "down":
+        if mode == "down" or (args.recovery_outage and self.server.in_outage()):
             return self.reply(503, {})
         try:
             if not self.path.startswith("/charges/"):
@@ -88,6 +101,9 @@ class Processor(BaseHTTPRequestHandler):
                     raise ValueError()
         except ValueError:
             return self.reply(400, {})
+        # Delay each lookup and charge outside the SQLite writer lock.
+        if args.delay_ms:
+            time.sleep(args.delay_ms / 1000)
         started = time.perf_counter_ns()
         with ledger(self.server) as conn:
             if create:
@@ -125,5 +141,7 @@ with closing(sqlite3.connect(args.db, check_same_thread=False)) as db:
         server.daemon_threads = False  # drain handlers before closing the shared DB
         server.mode = "normal"
         server.writer = Lock()
+        server.clock_lock = Lock()
+        print(f"delayMs={args.delay_ms} recoveryOutage={args.recovery_outage} backlog={args.backlog}", flush=True)
         server.shared = db if args.ledger_mode == "wal" else None
         server.serve_forever()
