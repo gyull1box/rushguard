@@ -1,5 +1,7 @@
 # Step 4-7 · 지속 부하와 정산 검증
 
+[B 설정 18회 교차 실험과 재현 절차](benchmarks/sustained-capacity.md)는 모의 PG 연결 대기열 64를 고정하고 결제 복구 동시성 4·8과 구매자 유입률 30·35·40명/초를 비교한다.
+
 [PG 지연·복구 동시성 실험](benchmarks/pg-grid.md)은 `--recovery-outage`로 첫 PG 호출 후 20~25초 구간에 503을 주입하며 부하 중 표본 간격을 약 2초로 단축한다. `--pg-delay-ms`는 조회와 승인 각각에 적용된다. `--pg-backlog`는 모의 HTTP 서버의 연결 대기열이고 `--pg-capacity`는 앱의 PG 호출 상한이다.
 
 [실측 보고서](benchmarks/soak.md) · [k6 시나리오](../load/spike.js) · [실행기](../ops/soak.py) · [분석기](../ops/soak_report.py)
